@@ -36,38 +36,49 @@ Then rescan plugins (FL Studio: *Options > Manage plugins > Find installed plugi
 | Mix and tone (right) | 13-24 |
 | Status line | 25 |
 
-## Every control
+## Every control, with pictures
+
+Each picture is cut from the plugin; the number matches the overview above.
 
 ### The space
-1. **Mode** – PLATE (bright, dense, no early reflections), HALL (big, smooth), CHAMBER (warm, close), ROOM (short, strong first bounces), CATHEDRAL (huge, sparse). Switching crossfades over 30 ms.
-2. **Decay Landscape** – the measured decay of your settings: orange = bass, white = mids, blue = treble. Spikes at top left are the early reflections; floor marks show where each band reaches -60 dB. Orange far longer than white = muddy low end, lower BASS.
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c01.png" width="520" alt="Mode"> | **1 · Mode**<br>PLATE (bright, dense, no early reflections), HALL (big, smooth), CHAMBER (warm, close), ROOM (short, strong first bounces), CATHEDRAL (huge, sparse). Switching crossfades over 30 ms. |
+| <img src="images/manual/controls/c02.png" width="480" alt="Decay Landscape"> | **2 · Decay Landscape**<br>the measured decay of your settings: orange = bass, white = mids, blue = treble. Spikes at top left are the early reflections; floor marks show where each band reaches -60 dB. Orange far longer than white = muddy low end, lower BASS. |
 
 ### The shape of the tail
-3. **Voicing** – MODERN / RANDOM / VINTAGE (see below). Works in every mode.
-4. **PRE sync** – locks pre-delay to 1/64 … 1/2, dotted (D) and triplet (T). *Free* uses the knob.
-5. **DECAY sync** – tail falls 60 dB over 1/4, 1/2, 1, 2, 4 or 8 bars.
-6. **PRE-DELAY** (0-500 ms) – 10-30 ms drums, 30-80 ms vocals, 100 ms+ echo-like.
-7. **SIZE** (0-100 %) – spacing of echoes and reflections.
-8. **DECAY** (0.2-30 s) – mid RT60. 0.4-1 s rooms/drums, 1.2-2.5 s vocals, 2.5-6 s halls/pads, 10 s+ washes.
-9. **BUILD** (0-100 %) – shape & spread: the tail swells in over up to 0.3 s.
-10. **DIFFUSION** (0-100 %) – how fast echoes blur into a wash.
-11. **MODULATION** (0-100 %) – motion in the tail; *wander* in RANDOM.
-12. **MOD RATE** (0.05-5 Hz) – speed; *spin* in RANDOM. 0.3-1 Hz natural, 2-5 Hz shimmer.
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c03.png" width="300" alt="Voicing"> | **3 · Voicing**<br>MODERN / RANDOM / VINTAGE (see below). Works in every mode. |
+| <img src="images/manual/controls/c04.png" width="300" alt="PRE sync"> | **4 · PRE sync**<br>locks pre-delay to 1/64 … 1/2, dotted (D) and triplet (T). *Free* uses the knob. |
+| <img src="images/manual/controls/c05.png" width="300" alt="DECAY sync"> | **5 · DECAY sync**<br>tail falls 60 dB over 1/4, 1/2, 1, 2, 4 or 8 bars. |
+| <img src="images/manual/controls/c06.png" width="150" alt="PRE-DELAY"> | **6 · PRE-DELAY**<br>(0-500 ms): 10-30 ms drums, 30-80 ms vocals, 100 ms+ echo-like. |
+| <img src="images/manual/controls/c07.png" width="150" alt="SIZE"> | **7 · SIZE**<br>(0-100 %): spacing of echoes and reflections. |
+| <img src="images/manual/controls/c08.png" width="150" alt="DECAY"> | **8 · DECAY**<br>(0.2-30 s): mid RT60. 0.4-1 s rooms/drums, 1.2-2.5 s vocals, 2.5-6 s halls/pads, 10 s+ washes. |
+| <img src="images/manual/controls/c09.png" width="150" alt="BUILD"> | **9 · BUILD**<br>(0-100 %): shape & spread: the tail swells in over up to 0.3 s. |
+| <img src="images/manual/controls/c10.png" width="150" alt="DIFFUSION"> | **10 · DIFFUSION**<br>(0-100 %): how fast echoes blur into a wash. |
+| <img src="images/manual/controls/c11.png" width="150" alt="MODULATION"> | **11 · MODULATION**<br>(0-100 %): motion in the tail; *wander* in RANDOM. |
+| <img src="images/manual/controls/c12.png" width="150" alt="MOD RATE"> | **12 · MOD RATE**<br>(0.05-5 Hz): speed; *spin* in RANDOM. 0.3-1 Hz natural, 2-5 Hz shimmer. |
 
 ### Mix and tone
-13. **Preset bar** – factory and user presets, save, delete, show folder (`Documents/Epsilon Sounds/Halo Presets`).
-14. **MIX** – 100 % on a send; 15-35 % on an insert. Dry stays full below 50 %.
-15. **FREEZE** – lossless infinite hold, no new input. Press again to release.
-16. **BASS** (0.25-2.5 ×) – bass decay relative to DECAY. 0.5-0.8 for big 808s.
-17. **TREBLE** (0.1-1.2 ×) – treble decay. 0.3-0.6 sounds natural.
-18. **EARLY** (0-100 %) – early reflection level (not used by PLATE).
-19. **WIDTH** (0-150 %) – stereo width of the tail.
-20. **LOW CUT** (20-1000 Hz) – tail only. 150-350 Hz keeps kick and 808 clean.
-21. **HIGH CUT** (1-20 kHz) – tail only. Lower = darker, tames sibilance.
-22. **DUCK** (0-100 %) – tail ducks under the dry. 40-80 % on rap.
-23. **OUTPUT** (-18 to +6 dB).
-24. **Measured RT60** – bass/mid/treble decay measured from the impulse response.
-25. **Status line** – mode, decay, pre-delay, latency (0), host BPM, voicing, FROZEN.
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c13.png" width="360" alt="Preset bar"> | **13 · Preset bar**<br>factory and user presets, save, delete, show folder (`Documents/Epsilon Sounds/Halo Presets`). |
+| <img src="images/manual/controls/c14.png" width="150" alt="MIX"> | **14 · MIX**<br>100 % on a send; 15-35 % on an insert. Dry stays full below 50 %. |
+| <img src="images/manual/controls/c15.png" width="300" alt="FREEZE"> | **15 · FREEZE**<br>lossless infinite hold, no new input. Press again to release. |
+| <img src="images/manual/controls/c16.png" width="150" alt="BASS"> | **16 · BASS**<br>(0.25-2.5 ×): bass decay relative to DECAY. 0.5-0.8 for big 808s. |
+| <img src="images/manual/controls/c17.png" width="150" alt="TREBLE"> | **17 · TREBLE**<br>(0.1-1.2 ×): treble decay. 0.3-0.6 sounds natural. |
+| <img src="images/manual/controls/c18.png" width="150" alt="EARLY"> | **18 · EARLY**<br>(0-100 %): early reflection level (not used by PLATE). |
+| <img src="images/manual/controls/c19.png" width="150" alt="WIDTH"> | **19 · WIDTH**<br>(0-150 %): stereo width of the tail. |
+| <img src="images/manual/controls/c20.png" width="150" alt="LOW CUT"> | **20 · LOW CUT**<br>(20-1000 Hz): tail only. 150-350 Hz keeps kick and 808 clean. |
+| <img src="images/manual/controls/c21.png" width="150" alt="HIGH CUT"> | **21 · HIGH CUT**<br>(1-20 kHz): tail only. Lower = darker, tames sibilance. |
+| <img src="images/manual/controls/c22.png" width="150" alt="DUCK"> | **22 · DUCK**<br>(0-100 %): tail ducks under the dry. 40-80 % on rap. |
+| <img src="images/manual/controls/c23.png" width="150" alt="OUTPUT"> | **23 · OUTPUT**<br>(-18 to +6 dB). |
+| <img src="images/manual/controls/c24.png" width="360" alt="Measured RT60"> | **24 · Measured RT60**<br>bass/mid/treble decay measured from the impulse response. |
+| <img src="images/manual/controls/c25.png" width="360" alt="Status line"> | **25 · Status line**<br>mode, decay, pre-delay, latency (0), host BPM, voicing, FROZEN. |
 
 ## Signal flow
 

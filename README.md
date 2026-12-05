@@ -4,6 +4,18 @@
 
 ![Epsilon Halo](docs/images/plugin.png)
 
+## 📖 The manual: every button, with pictures
+
+**[Open the illustrated manual](https://epsilonmuz.github.io/Epsilon-Halo/manual.html)** (website) · [read it here on GitHub](docs/MANUAL.md) · **[test Halo in your browser](https://epsilonmuz.github.io/Epsilon-Halo/)**
+
+[![Every control numbered 1 to 25](docs/images/manual/halo_overview_annotated.png)](docs/MANUAL.md)
+
+| Put it in time with your song | One reverb on a send, the pro way |
+|---|---|
+| ![Tempo sync](docs/images/manual/tempo.png) | ![Send and return](docs/images/manual/send.png) |
+
+The manual covers all 25 controls, how to get the EMT 250, Lexicon 480L Random Hall and Bricasti M7 sound, tempo-sync math with a BPM table, step-by-step setup for FL Studio, Ableton, Logic, Studio One, Cubase and Reaper, recipes for rap / R&B / reggaeton vocals, drums, keys and pads, and troubleshooting.
+
 | | |
 |---|---|
 | **Try it in your browser** | **https://epsilonmuz.github.io/Epsilon-Halo/** (the plugin's own C++ engine, compiled to WebAssembly) |
