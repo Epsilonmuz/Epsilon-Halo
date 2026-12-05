@@ -260,6 +260,9 @@ private:
 // 16-line feedback delay network: Hadamard mixing (orthogonal, lossless), per-line 3-band decay
 // matched to each line's length (so RT60 is the same for every line, per band), smooth modulation
 // on every line against metallic modes, input diffusion, decorrelated stereo taps.
+// portable parity of the low 4 bits (MSVC has no __builtin_popcount)
+inline bool parity4 (unsigned v) noexcept { v ^= v >> 2; v ^= v >> 1; return (v & 1u) != 0; }
+
 class Fdn16
 {
 public:
@@ -345,8 +348,8 @@ public:
         float l = 0.0f, r = 0.0f;
         for (int i = 0; i < N; ++i)
         {
-            l += (__builtin_popcount ((unsigned) i & kTapL) & 1 ? -1.0f : 1.0f) * y[i];
-            r += (__builtin_popcount ((unsigned) i & kTapR) & 1 ? -1.0f : 1.0f) * y[i];
+            l += (parity4 ((unsigned) i & kTapL) ? -1.0f : 1.0f) * y[i];
+            r += (parity4 ((unsigned) i & kTapR) ? -1.0f : 1.0f) * y[i];
         }
         outL = l * 0.25f; outR = r * 0.25f;
         // fast Walsh-Hadamard, normalised (orthogonal => lossless at unity gains)
