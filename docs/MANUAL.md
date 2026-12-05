@@ -29,56 +29,71 @@ Then rescan plugins (FL Studio: *Options > Manage plugins > Find installed plugi
 
 ![Every control numbered](images/manual/halo_overview_annotated.png)
 
-| Area | Numbers |
+| Area | What lives there |
 |---|---|
-| The space (top left) | 1-2 |
-| The shape of the tail (bottom left) | 3-12 |
-| Mix and tone (right) | 13-24 |
-| Status line | 25 |
+| Top | Presets and SAVE (13) |
+| Left | The Halo / Decay view (2), measured decay (24), the five spaces (1) |
+| Right | Character (3) and the main four: DECAY, SIZE, PRE-DELAY, MIX, with tempo sync and FREEZE |
+| Bottom | TONE (warm), MOTION (violet), STAGE (ice), and the help line (25) |
 
 ## Every control, with pictures
 
-Each picture is cut from the plugin; the number matches the overview above.
+Each picture is cut from the plugin and the number matches the overview above. **Easy-use tricks:** hover any control and the help line at the bottom explains it; double-click any knob to reset it; drag the halo to shape the space; hold Shift while dragging for fine steps.
 
-### The space
-
-| Control | What it does |
-|---|---|
-| <img src="images/manual/controls/c01.png" width="520" alt="Mode"> | **1 · Mode**<br>PLATE (bright, dense, no early reflections), HALL (big, smooth), CHAMBER (warm, close), ROOM (short, strong first bounces), CATHEDRAL (huge, sparse). Switching crossfades over 30 ms. |
-| <img src="images/manual/controls/c02.png" width="480" alt="Decay Landscape"> | **2 · Decay Landscape**<br>the measured decay of your settings: orange = bass, white = mids, blue = treble. Spikes at top left are the early reflections; floor marks show where each band reaches -60 dB. Orange far longer than white = muddy low end, lower BASS. |
-
-### The shape of the tail
+### The hero: the space you see
 
 | Control | What it does |
 |---|---|
-| <img src="images/manual/controls/c03.png" width="300" alt="Voicing"> | **3 · Voicing**<br>MODERN / RANDOM / VINTAGE (see below). Works in every mode. |
-| <img src="images/manual/controls/c04.png" width="300" alt="PRE sync"> | **4 · PRE sync**<br>locks pre-delay to 1/64 … 1/2, dotted (D) and triplet (T). *Free* uses the knob. |
-| <img src="images/manual/controls/c05.png" width="300" alt="DECAY sync"> | **5 · DECAY sync**<br>tail falls 60 dB over 1/4, 1/2, 1, 2, 4 or 8 bars. |
-| <img src="images/manual/controls/c06.png" width="150" alt="PRE-DELAY"> | **6 · PRE-DELAY**<br>(0-500 ms): 10-30 ms drums, 30-80 ms vocals, 100 ms+ echo-like. |
-| <img src="images/manual/controls/c07.png" width="150" alt="SIZE"> | **7 · SIZE**<br>(0-100 %): spacing of echoes and reflections. |
-| <img src="images/manual/controls/c08.png" width="150" alt="DECAY"> | **8 · DECAY**<br>(0.2-30 s): mid RT60. 0.4-1 s rooms/drums, 1.2-2.5 s vocals, 2.5-6 s halls/pads, 10 s+ washes. |
-| <img src="images/manual/controls/c09.png" width="150" alt="BUILD"> | **9 · BUILD**<br>(0-100 %): shape & spread: the tail swells in over up to 0.3 s. |
-| <img src="images/manual/controls/c10.png" width="150" alt="DIFFUSION"> | **10 · DIFFUSION**<br>(0-100 %): how fast echoes blur into a wash. |
-| <img src="images/manual/controls/c11.png" width="150" alt="MODULATION"> | **11 · MODULATION**<br>(0-100 %): motion in the tail; *wander* in RANDOM. |
-| <img src="images/manual/controls/c12.png" width="150" alt="MOD RATE"> | **12 · MOD RATE**<br>(0.05-5 Hz): speed; *spin* in RANDOM. 0.3-1 Hz natural, 2-5 Hz shimmer. |
+| <img src="images/manual/controls/c01.png" width="520" alt="control 1"> | **1 · Space**<br>PLATE (bright, dense: vocals, snares), HALL (big, smooth: the all-rounder), CHAMBER (warm, close: keys, vocals), ROOM (short, real: drums), CATHEDRAL (huge, epic: pads, big moments). Switching crossfades over 30 ms, no clicks. |
+| <img src="images/manual/controls/c02.png" width="480" alt="control 2"> | **2 · The Halo / Decay view**<br>**HALO** shows your reverb as light: the ring size follows SIZE, a dark gap in the middle opens with PRE-DELAY, and the rings fade exactly as fast as the bass (warm), mids (white) and treble (ice) really decay. Sparks are the early reflections; the halo shimmers with MOVEMENT and glows with your audio. **Drag it:** left/right = SIZE, up/down = DECAY (hold Shift for fine steps, double-click to reset). **DECAY** tab: the measured decay curves, with the -60 dB marks. |
+| <img src="images/manual/controls/c24.png" width="520" alt="control 24"> | **24 · Measured decay**<br>bass, mids and treble decay times measured from Halo's own impulse response: what you really get, not a copy of the knob. |
 
-### Mix and tone
+### Character and the main four
 
 | Control | What it does |
 |---|---|
-| <img src="images/manual/controls/c13.png" width="360" alt="Preset bar"> | **13 · Preset bar**<br>factory and user presets, save, delete, show folder (`Documents/Epsilon Sounds/Halo Presets`). |
-| <img src="images/manual/controls/c14.png" width="150" alt="MIX"> | **14 · MIX**<br>100 % on a send; 15-35 % on an insert. Dry stays full below 50 %. |
-| <img src="images/manual/controls/c15.png" width="300" alt="FREEZE"> | **15 · FREEZE**<br>lossless infinite hold, no new input. Press again to release. |
-| <img src="images/manual/controls/c16.png" width="150" alt="BASS"> | **16 · BASS**<br>(0.25-2.5 ×): bass decay relative to DECAY. 0.5-0.8 for big 808s. |
-| <img src="images/manual/controls/c17.png" width="150" alt="TREBLE"> | **17 · TREBLE**<br>(0.1-1.2 ×): treble decay. 0.3-0.6 sounds natural. |
-| <img src="images/manual/controls/c18.png" width="150" alt="EARLY"> | **18 · EARLY**<br>(0-100 %): early reflection level (not used by PLATE). |
-| <img src="images/manual/controls/c19.png" width="150" alt="WIDTH"> | **19 · WIDTH**<br>(0-150 %): stereo width of the tail. |
-| <img src="images/manual/controls/c20.png" width="150" alt="LOW CUT"> | **20 · LOW CUT**<br>(20-1000 Hz): tail only. 150-350 Hz keeps kick and 808 clean. |
-| <img src="images/manual/controls/c21.png" width="150" alt="HIGH CUT"> | **21 · HIGH CUT**<br>(1-20 kHz): tail only. Lower = darker, tames sibilance. |
-| <img src="images/manual/controls/c22.png" width="150" alt="DUCK"> | **22 · DUCK**<br>(0-100 %): tail ducks under the dry. 40-80 % on rap. |
-| <img src="images/manual/controls/c23.png" width="150" alt="OUTPUT"> | **23 · OUTPUT**<br>(-18 to +6 dB). |
-| <img src="images/manual/controls/c24.png" width="360" alt="Measured RT60"> | **24 · Measured RT60**<br>bass/mid/treble decay measured from the impulse response. |
-| <img src="images/manual/controls/c25.png" width="360" alt="Status line"> | **25 · Status line**<br>mode, decay, pre-delay, latency (0), host BPM, voicing, FROZEN. |
+| <img src="images/manual/controls/c03.png" width="420" alt="control 3"> | **3 · Character (voicing)**<br>MODERN (clean, dense: the modern flagship), RANDOM (lush, swirling: the 80s random hall), VINTAGE (dark, '76: the first digital reverb). Works in every space. |
+| <img src="images/manual/controls/c08.png" width="170" alt="control 8"> | **8 · DECAY**<br>how long the reverb rings (RT60 of the mids), 0.2-30 s. 0.5-1 s rooms and drums, 1.2-2.5 s vocals, 3 s+ halls and pads. |
+| <img src="images/manual/controls/c05.png" width="260" alt="control 5"> | **5 · DECAY sync**<br>the tail dies away exactly over 1/4, 1/2, 1, 2, 4 or 8 bars at your song's tempo. The knob then shows the result, e.g. *1 bar = 2.67 s*. *Free* = use the knob. |
+| <img src="images/manual/controls/c07.png" width="170" alt="control 7"> | **7 · SIZE**<br>how big the space is, 0-100 %. Small = close and tight, big = wide and far away. |
+| <img src="images/manual/controls/c06.png" width="170" alt="control 6"> | **6 · PRE-DELAY**<br>a gap before the reverb starts, 0-500 ms. Keeps the dry sound clear: 10-30 ms drums, 30-80 ms vocals, 100 ms+ for an echo feel. |
+| <img src="images/manual/controls/c04.png" width="260" alt="control 4"> | **4 · PRE sync**<br>locks pre-delay to a note: 1/64 to 1/2, dotted (D) and triplet (T). |
+| <img src="images/manual/controls/c14.png" width="170" alt="control 14"> | **14 · MIX**<br>how much reverb you hear. 100 % on a send/return track, 15-35 % directly on a track. Below 50 % the dry stays at full level. |
+| <img src="images/manual/controls/c15.png" width="220" alt="control 15"> | **15 · FREEZE**<br>holds the reverb forever (lossless) and lets no new sound in. Play a chord, press FREEZE, play over it. Press again to let go. |
+| <img src="images/manual/controls/c13.png" width="520" alt="control 13"> | **13 · Presets**<br>arrows step through the 16 factory presets; the menu also lists yours. **SAVE** stores the current sound. Your presets live in `Documents/Epsilon Sounds/Halo Presets`. |
+
+### TONE (warm knobs)
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c16.png" width="140" alt="control 16"> | **16 · BASS**<br>how long the lows ring compared with DECAY, 0.25-2.5 ×. Below 1 = tight (808s: 0.5-0.8), above 1 = warm and big. |
+| <img src="images/manual/controls/c17.png" width="140" alt="control 17"> | **17 · TREBLE**<br>how long the highs ring, 0.1-1.2 ×. 0.3-0.6 sounds natural; lower = darker. |
+| <img src="images/manual/controls/c18.png" width="140" alt="control 18"> | **18 · LOW CUT**<br>removes lows from the reverb only, 20-1000 Hz. 200-350 Hz keeps kicks and 808s clean. |
+| <img src="images/manual/controls/c19.png" width="140" alt="control 19"> | **19 · HIGH CUT**<br>removes highs from the reverb only, 1-20 kHz. Lower = darker and vintage, tames harsh S sounds. |
+
+### MOTION (violet knobs)
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c09.png" width="140" alt="control 9"> | **9 · BUILD**<br>the reverb swells in (up to 0.3 s) instead of starting at full level: words stay clear, then the space blooms. The *shape & spread* of the classic halls. |
+| <img src="images/manual/controls/c10.png" width="140" alt="control 10"> | **10 · DIFFUSION**<br>how fast the echoes blur into a smooth wash. High = silky (vocals, pads), low = grainy and echoey (drums). On the halo: softer, wider rings. |
+| <img src="images/manual/controls/c11.png" width="140" alt="control 11"> | **11 · MOVEMENT**<br>slow motion inside the tail (modulation). Lush, and no metallic ringing. In RANDOM it is the *wander*. |
+| <img src="images/manual/controls/c12.png" width="140" alt="control 12"> | **12 · SPEED**<br>speed of the movement, 0.05-5 Hz. 0.3-1 Hz natural, 2-5 Hz shimmer and chorus. In RANDOM it is the *spin*. |
+
+### STAGE (ice knobs)
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c20.png" width="140" alt="control 20"> | **20 · EARLY**<br>the first bounces off the walls, which tell your ear how big the room is (not in PLATE). |
+| <img src="images/manual/controls/c21.png" width="140" alt="control 21"> | **21 · WIDTH**<br>stereo width of the reverb: 0 = mono, 100 = natural, 150 = extra wide. Folds to mono cleanly. |
+| <img src="images/manual/controls/c22.png" width="140" alt="control 22"> | **22 · DUCK**<br>the reverb steps back while you sing or rap and blooms in the gaps. 40-80 % for busy vocals. |
+| <img src="images/manual/controls/c23.png" width="140" alt="control 23"> | **23 · OUTPUT**<br>final level, -18 to +6 dB. |
+
+### The help line
+
+| Control | What it does |
+|---|---|
+| <img src="images/manual/controls/c25.png" width="720" alt="control 25"> | **25 · Help line and status**<br>explains whatever your mouse is over, in plain words. On the right: the tempo Halo is syncing to, latency (always 0) and the version. |
 
 ## Signal flow
 
@@ -96,11 +111,11 @@ These are character emulations built from published research and the units' know
 | Lexicon 480L Random Hall (1986) | Spin and Wander randomise the delays so no colorations build up; Shape and Spread set the build | RANDOM |
 | Bricasti M7 (2007) | True stereo, algorithmic, extremely dense and natural | MODERN |
 
-**VINTAGE recipe** – preset *Vintage '76*, or HALL + VINTAGE; DECAY 1.5-3 s; PRE-DELAY 0/20/40/60 ms; TREBLE 0.35-0.5, HIGH CUT 8-10 kHz; MOD 50-60 %, RATE 0.6-0.9 Hz. VINTAGE band-limits to ~10 kHz, stores the tail as 12-bit with dither (only while signal plays), adds gentle converter drive and deeper chorus.
+**VINTAGE recipe** – preset *Vintage '76*, or HALL + VINTAGE; DECAY 1.5-3 s; PRE-DELAY 0/20/40/60 ms; TREBLE 0.35-0.5, HIGH CUT 8-10 kHz; MOVEMENT 50-60 %, SPEED 0.6-0.9 Hz. VINTAGE band-limits to ~10 kHz, stores the tail as 12-bit with dither (only while signal plays), adds gentle converter drive and deeper chorus.
 
-**RANDOM recipe** – preset *Random Hall '86*, or HALL + RANDOM; DECAY 2-3.5 s, SIZE 70-85 %, BASS 1.2-1.4; MOD (wander) 45-65 %, RATE (spin) 0.7-1.2 Hz; BUILD 25-45 %. Every delay line drifts on its own smoothed random path, so nothing repeats.
+**RANDOM recipe** – preset *Random Hall '86*, or HALL + RANDOM; DECAY 2-3.5 s, SIZE 70-85 %, BASS 1.2-1.4; MOVEMENT (wander) 45-65 %, SPEED (spin) 0.7-1.2 Hz; BUILD 25-45 %. Every delay line drifts on its own smoothed random path, so nothing repeats.
 
-**MODERN recipe** – preset *Modern Flagship*, or HALL/CHAMBER + MODERN; DIFFUSION 90-100 %, MOD 15-25 %; TREBLE 0.45-0.55, EARLY 50-60 %, HIGH CUT 12-14 kHz. Two extra diffusion stages, true-stereo input, modulation under half.
+**MODERN recipe** – preset *Modern Flagship*, or HALL/CHAMBER + MODERN; DIFFUSION 90-100 %, MOVEMENT 15-25 %; TREBLE 0.45-0.55, EARLY 50-60 %, HIGH CUT 12-14 kHz. Two extra diffusion stages, true-stereo input, modulation under half.
 
 ## Putting the reverb in time
 
@@ -144,12 +159,12 @@ One Halo on a return at MIX 100 %, post-fader sends from the tracks.
 | Source | Mode, voicing | Pre | Decay | Key moves |
 |---|---|---|---|---|
 | Rap vocal | PLATE, MODERN | 1/16 | 1/4-1/2 | DUCK 60-80 %, LOW CUT 300 Hz, HIGH CUT 9 kHz |
-| Sung vocal / R&B | PLATE or HALL, VINTAGE | 1/8 | 1/2-1 bar | BUILD 30 %, TREBLE 0.45, MOD 40 % |
+| Sung vocal / R&B | PLATE or HALL, VINTAGE | 1/8 | 1/2-1 bar | BUILD 30 %, TREBLE 0.45, MOVEMENT 40 % |
 | Reggaeton vocal | PLATE, MODERN | 1/16 | 1/2 | DUCK 50 %, WIDTH 120 % |
 | Snare / clap | PLATE or ROOM | 1/32 | 1/4-1/2 | DIFFUSION 70 %, EARLY 60 %, LOW CUT 250 Hz |
 | Drum bus | ROOM, MODERN | 0-10 ms | 0.5-0.8 s | MIX 10-15 % insert, BASS 0.6 |
-| Piano / keys | CHAMBER or HALL, RANDOM | 20-40 ms | 1.8-3 s | MOD 50 %, BUILD 25 % |
-| Pads | CATHEDRAL, RANDOM | 1/8 D | 4-8 bars | MOD 60 %, RATE 0.5 Hz, WIDTH 140 % |
+| Piano / keys | CHAMBER or HALL, RANDOM | 20-40 ms | 1.8-3 s | MOVEMENT 50 %, BUILD 25 % |
+| Pads | CATHEDRAL, RANDOM | 1/8 D | 4-8 bars | MOVEMENT 60 %, SPEED 0.5 Hz, WIDTH 140 % |
 
 Tricks: BUILD 80-100 % + 1/8 pre + 1 bar decay for a reverse-swell feel · FREEZE a chord for a pad · automate a send throw on the last word with 1-bar decay · darker = further back · two sends (short ROOM + long HALL) · sidechain the return to the kick · save a template with Halo on a return.
 

@@ -136,7 +136,7 @@ int main (int argc, char** argv)
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc->createEditor());
         auto* t = dynamic_cast<juce::Timer*> (ed.get());
         for (int i = 0; i < 60 && t != nullptr; ++i) { t->timerCallback(); juce::Thread::sleep (50); }
-        const auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        const auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, argc > 2 ? (float) std::atof (argv[2]) : 1.0f);
         if (argc > 1)
         {
             juce::File f (juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]));

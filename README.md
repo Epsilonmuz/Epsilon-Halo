@@ -41,7 +41,7 @@ The manual covers all 25 controls, how to get the EMT 250, Lexicon 480L Random H
 | Voicing | Character emulated | What it does |
 |---|---|---|
 | **MODERN** | Bricasti M7-style modern flagship | two extra diffusers, true-stereo input, low modulation: dense and still |
-| **RANDOM** | Lexicon 480L Random Hall | every line drifts on its own smoothed random walk (MOD = wander, MOD RATE = spin); BUILD = shape/spread |
+| **RANDOM** | Lexicon 480L Random Hall | every line drifts on its own smoothed random walk (MOVEMENT = wander, SPEED = spin); BUILD = shape/spread |
 | **VINTAGE** | EMT 250 | ~10 kHz band limit, 12-bit dithered tail word (only while signal plays), converter drive, deeper chorus |
 
 Character emulations from published research and known behaviour, not copies of the original firmware.
