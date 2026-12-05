@@ -1,0 +1,536 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epsilon Halo · Manual</title>
+<style>
+@font-face { font-family:"Epsilon Dial"; src:url("fonts/EpsilonDial-Regular.ttf"); font-weight:400; }
+@font-face { font-family:"Epsilon Dial"; src:url("fonts/EpsilonDial-Bold.ttf"); font-weight:700; }
+:root { --bg:#090d15; --surface:#101726; --line:#2a3754; --ink:#eef4fc; --muted:#9eacc4; --ice:#8fd8ff; --bass:#ffb36b; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); font:16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif;
+       background:radial-gradient(1000px 700px at 30% 0%, #12264a 0%, var(--bg) 60%) fixed, var(--bg); }
+header { display:flex; align-items:flex-end; gap:22px; padding:26px 28px 10px; max-width:1100px; margin:auto; flex-wrap:wrap; }
+.word { font:700 18px "Epsilon Dial", sans-serif; letter-spacing:.28em; }
+.title { font:700 32px "Epsilon Dial", sans-serif; letter-spacing:.22em; background:linear-gradient(90deg,#fff,var(--ice));
+         -webkit-background-clip:text; background-clip:text; color:transparent; }
+.go { margin-left:auto; display:flex; gap:10px; }
+.go a { color:#07101c; background:linear-gradient(#bfe9ff,#6cc4f0); padding:8px 16px; border-radius:10px; font-weight:700;
+        text-decoration:none; letter-spacing:.08em; font-size:13px; }
+.go a.ghost { background:none; color:var(--ice); border:1px solid var(--ice); }
+nav { max-width:1100px; margin:6px auto 0; padding:0 28px; display:flex; flex-wrap:wrap; gap:6px; }
+nav a { font-size:12.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 11px; text-decoration:none; }
+nav a:hover { color:var(--ink); border-color:var(--ice); }
+main { max-width:1100px; margin:auto; padding:10px 28px 60px; }
+h2 { font:700 22px "Epsilon Dial", sans-serif; letter-spacing:.08em; margin:46px 0 14px; padding-top:12px; border-top:1px solid var(--line); }
+h2 .num { color:var(--ice); margin-right:14px; font-size:15px; }
+h3 { color:var(--ice); letter-spacing:.06em; margin:26px 0 8px; font-size:17px; }
+p, li { color:#d6e0ee; } strong { color:var(--ink); } a { color:var(--ice); }
+code { background:#18223a; padding:1px 6px; border-radius:6px; font-size:.92em; }
+img { max-width:100%; border-radius:12px; display:block; margin:14px 0; border:1px solid var(--line); }
+.tw { overflow-x:auto; margin:12px 0; }
+table { border-collapse:collapse; width:100%; background:rgba(16,23,38,.85); border-radius:12px; overflow:hidden; font-size:14.5px; }
+th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+th { color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; background:#101a2c; }
+td img { margin:0; border:none; border-radius:10px; max-width:none; }
+td:first-child:has(img) { width:1%; white-space:nowrap; background:#0c1322; }
+footer { text-align:center; color:#66748c; font-size:12px; letter-spacing:.2em; padding:30px; }
+@media (max-width:640px) { td:first-child:has(img) img { width:auto !important; max-width:42vw; } .title { font-size:26px; } }
+</style></head><body>
+<header><div class="word">EPSILON</div><div class="title">HALO</div>
+<div class="go"><a href="./">OPEN THE LAB</a><a class="ghost" href="https://github.com/Epsilonmuz/Epsilon-Halo/releases/latest">DOWNLOAD</a></div></header>
+<nav><a href="#s1">Install</a><a href="#s2">The 30-second start</a><a href="#s3">The screen at a glance</a><a href="#s4">Every control, with pictures</a><a href="#s5">Signal flow</a><a href="#s6">Emulating the most expensive reverbs</a><a href="#s7">Putting the reverb in time</a><a href="#s8">DAW setup</a><a href="#s9">Recipes</a><a href="#s10">Troubleshooting</a><a href="#s11">Lab and under the hood</a></nav>
+<main><p>Epsilon Halo is a studio reverb with five spaces (PLATE, HALL, CHAMBER, ROOM, CATHEDRAL) and three voicings that capture the character of the most expensive reverbs ever built. It also shows you, measured, how long its tail really rings in the bass, mids and treble.</p>
+<ul>
+<li><strong>Measured, not guessed.</strong> The Decay Landscape renders Halo's own impulse response and draws the real decay.</li>
+<li><strong>Three hardware voicings.</strong> MODERN (the dense modern flagship), RANDOM (the swimmy 80s random hall), VINTAGE (the dark, chorused first digital reverb).</li>
+<li><strong>Locks to your tempo.</strong> Pre-delay and decay follow your project's BPM.</li>
+<li><strong>Zero latency.</strong> At MIX 0 the signal is bit-for-bit untouched.</li>
+</ul>
+<h2 id="s1"><span class="num">01</span>Install</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mac</td>
+<td>Run <code>Epsilon-Halo-macOS-Installer.pkg</code> (VST3, AU and app).</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Unzip <code>Epsilon-Halo-Windows.zip</code>, double-click <code>Install Epsilon Halo.bat</code>.</td>
+</tr>
+<tr>
+<td>Build it yourself</td>
+<td>Unzip <code>Epsilon-Halo-Projucer.zip</code>, double-click <code>EpsilonHalo.jucer</code>, build in Xcode or Visual Studio. JUCE 9.0.5 is inside.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then rescan plugins (FL Studio: <em>Options &gt; Manage plugins &gt; Find installed plugins</em>).</p>
+<h2 id="s2"><span class="num">02</span>The 30-second start</h2>
+<ol>
+<li>Make a return (send) track, put Halo on it, set <strong>MIX 100 %</strong>.</li>
+<li>Send your vocal or snare to it, about 25 %.</li>
+<li>Preset: <strong>Vocal Plate</strong> for singing, <strong>Rap Vocal Duck</strong> for rap, <strong>Halo Hall</strong> for everything else.</li>
+<li>Turn <strong>DECAY</strong> until the tail fades before the next phrase, or set <strong>DECAY sync</strong> to 1/2 or 1 bar.</li>
+<li><strong>LOW CUT</strong> 200-300 Hz.</li>
+</ol>
+<h2 id="s3"><span class="num">03</span>The screen at a glance</h2>
+<p><img alt="Every control numbered" src="manual/halo_overview_annotated.png" /></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What lives there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top</td>
+<td>Presets and SAVE (13)</td>
+</tr>
+<tr>
+<td>Left</td>
+<td>The Halo / Decay view (2), measured decay (24), the five spaces (1)</td>
+</tr>
+<tr>
+<td>Right</td>
+<td>Character (3) and the main four: DECAY, SIZE, PRE-DELAY, MIX, with tempo sync and FREEZE</td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td>TONE (warm), MOTION (violet), STAGE (ice), and the help line (25)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s4"><span class="num">04</span>Every control, with pictures</h2>
+<p>Each picture is cut from the plugin and the number matches the overview above. <strong>Easy-use tricks:</strong> hover any control and the help line at the bottom explains it; double-click any knob to reset it; drag the halo to shape the space; hold Shift while dragging for fine steps.</p>
+<h3 id="the-hero-the-space-you-see">The hero: the space you see</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c01.png" style="width:520px" alt="control 1"></td>
+<td><strong>1 · Space</strong><br>PLATE (bright, dense: vocals, snares), HALL (big, smooth: the all-rounder), CHAMBER (warm, close: keys, vocals), ROOM (short, real: drums), CATHEDRAL (huge, epic: pads, big moments). Switching crossfades over 30 ms, no clicks.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c02.png" style="width:480px" alt="control 2"></td>
+<td><strong>2 · The Halo / Decay view</strong><br><strong>HALO</strong> shows your reverb as light: the ring size follows SIZE, a dark gap in the middle opens with PRE-DELAY, and the rings fade exactly as fast as the bass (warm), mids (white) and treble (ice) really decay. Sparks are the early reflections; the halo shimmers with MOVEMENT and glows with your audio. <strong>Drag it:</strong> left/right = SIZE, up/down = DECAY (hold Shift for fine steps, double-click to reset). <strong>DECAY</strong> tab: the measured decay curves, with the -60 dB marks.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c24.png" style="width:520px" alt="control 24"></td>
+<td><strong>24 · Measured decay</strong><br>bass, mids and treble decay times measured from Halo's own impulse response: what you really get, not a copy of the knob.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="character-and-the-main-four">Character and the main four</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c03.png" style="width:420px" alt="control 3"></td>
+<td><strong>3 · Character (voicing)</strong><br>MODERN (clean, dense: the modern flagship), RANDOM (lush, swirling: the 80s random hall), VINTAGE (dark, '76: the first digital reverb). Works in every space.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c08.png" style="width:170px" alt="control 8"></td>
+<td><strong>8 · DECAY</strong><br>how long the reverb rings (RT60 of the mids), 0.2-30 s. 0.5-1 s rooms and drums, 1.2-2.5 s vocals, 3 s+ halls and pads.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c05.png" style="width:260px" alt="control 5"></td>
+<td><strong>5 · DECAY sync</strong><br>the tail dies away exactly over 1/4, 1/2, 1, 2, 4 or 8 bars at your song's tempo. The knob then shows the result, e.g. <em>1 bar = 2.67 s</em>. <em>Free</em> = use the knob.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c07.png" style="width:170px" alt="control 7"></td>
+<td><strong>7 · SIZE</strong><br>how big the space is, 0-100 %. Small = close and tight, big = wide and far away.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c06.png" style="width:170px" alt="control 6"></td>
+<td><strong>6 · PRE-DELAY</strong><br>a gap before the reverb starts, 0-500 ms. Keeps the dry sound clear: 10-30 ms drums, 30-80 ms vocals, 100 ms+ for an echo feel.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c04.png" style="width:260px" alt="control 4"></td>
+<td><strong>4 · PRE sync</strong><br>locks pre-delay to a note: 1/64 to 1/2, dotted (D) and triplet (T).</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c14.png" style="width:170px" alt="control 14"></td>
+<td><strong>14 · MIX</strong><br>how much reverb you hear. 100 % on a send/return track, 15-35 % directly on a track. Below 50 % the dry stays at full level.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c15.png" style="width:220px" alt="control 15"></td>
+<td><strong>15 · FREEZE</strong><br>holds the reverb forever (lossless) and lets no new sound in. Play a chord, press FREEZE, play over it. Press again to let go.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c13.png" style="width:520px" alt="control 13"></td>
+<td><strong>13 · Presets</strong><br>arrows step through the 16 factory presets; the menu also lists yours. <strong>SAVE</strong> stores the current sound. Your presets live in <code>Documents/Epsilon Sounds/Halo Presets</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tone-warm-knobs">TONE (warm knobs)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c16.png" style="width:140px" alt="control 16"></td>
+<td><strong>16 · BASS</strong><br>how long the lows ring compared with DECAY, 0.25-2.5 ×. Below 1 = tight (808s: 0.5-0.8), above 1 = warm and big.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c17.png" style="width:140px" alt="control 17"></td>
+<td><strong>17 · TREBLE</strong><br>how long the highs ring, 0.1-1.2 ×. 0.3-0.6 sounds natural; lower = darker.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c18.png" style="width:140px" alt="control 18"></td>
+<td><strong>18 · LOW CUT</strong><br>removes lows from the reverb only, 20-1000 Hz. 200-350 Hz keeps kicks and 808s clean.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c19.png" style="width:140px" alt="control 19"></td>
+<td><strong>19 · HIGH CUT</strong><br>removes highs from the reverb only, 1-20 kHz. Lower = darker and vintage, tames harsh S sounds.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="motion-violet-knobs">MOTION (violet knobs)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c09.png" style="width:140px" alt="control 9"></td>
+<td><strong>9 · BUILD</strong><br>the reverb swells in (up to 0.3 s) instead of starting at full level: words stay clear, then the space blooms. The <em>shape &amp; spread</em> of the classic halls.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c10.png" style="width:140px" alt="control 10"></td>
+<td><strong>10 · DIFFUSION</strong><br>how fast the echoes blur into a smooth wash. High = silky (vocals, pads), low = grainy and echoey (drums). On the halo: softer, wider rings.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c11.png" style="width:140px" alt="control 11"></td>
+<td><strong>11 · MOVEMENT</strong><br>slow motion inside the tail (modulation). Lush, and no metallic ringing. In RANDOM it is the <em>wander</em>.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c12.png" style="width:140px" alt="control 12"></td>
+<td><strong>12 · SPEED</strong><br>speed of the movement, 0.05-5 Hz. 0.3-1 Hz natural, 2-5 Hz shimmer and chorus. In RANDOM it is the <em>spin</em>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="stage-ice-knobs">STAGE (ice knobs)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c20.png" style="width:140px" alt="control 20"></td>
+<td><strong>20 · EARLY</strong><br>the first bounces off the walls, which tell your ear how big the room is (not in PLATE).</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c21.png" style="width:140px" alt="control 21"></td>
+<td><strong>21 · WIDTH</strong><br>stereo width of the reverb: 0 = mono, 100 = natural, 150 = extra wide. Folds to mono cleanly.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c22.png" style="width:140px" alt="control 22"></td>
+<td><strong>22 · DUCK</strong><br>the reverb steps back while you sing or rap and blooms in the gaps. 40-80 % for busy vocals.</td>
+</tr>
+<tr>
+<td><img src="manual/controls/c23.png" style="width:140px" alt="control 23"></td>
+<td><strong>23 · OUTPUT</strong><br>final level, -18 to +6 dB.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-help-line">The help line</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="manual/controls/c25.png" style="width:720px" alt="control 25"></td>
+<td><strong>25 · Help line and status</strong><br>explains whatever your mouse is over, in plain words. On the right: the tempo Halo is syncing to, latency (always 0) and the version.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s5"><span class="num">05</span>Signal flow</h2>
+<p><img alt="Signal flow" src="manual/flow.png" /></p>
+<p>Pre-delay → Build (4 rising taps) → Early reflections (20 taps) → Late tail (Dattorro plate tank, or 16-line Hadamard FDN with per-line 3-band decay) → Voicing → Width → Low/High cut → Duck → Mix &amp; output. The dry never passes through the reverb path.</p>
+<h2 id="s6"><span class="num">06</span>Emulating the most expensive reverbs</h2>
+<p>These are character emulations built from published research and the units' known behaviour; the hardware algorithms were never published.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>Character</th>
+<th>Halo voicing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EMT 250 (1976, $20,000 new, ~250 made)</td>
+<td>First commercial digital reverb: dark, lush, gently modulated, 12-bit converters</td>
+<td>VINTAGE</td>
+</tr>
+<tr>
+<td>Lexicon 480L Random Hall (1986)</td>
+<td>Spin and Wander randomise the delays so no colorations build up; Shape and Spread set the build</td>
+<td>RANDOM</td>
+</tr>
+<tr>
+<td>Bricasti M7 (2007)</td>
+<td>True stereo, algorithmic, extremely dense and natural</td>
+<td>MODERN</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>VINTAGE recipe</strong> – preset <em>Vintage '76</em>, or HALL + VINTAGE; DECAY 1.5-3 s; PRE-DELAY 0/20/40/60 ms; TREBLE 0.35-0.5, HIGH CUT 8-10 kHz; MOVEMENT 50-60 %, SPEED 0.6-0.9 Hz. VINTAGE band-limits to ~10 kHz, stores the tail as 12-bit with dither (only while signal plays), adds gentle converter drive and deeper chorus.</p>
+<p><strong>RANDOM recipe</strong> – preset <em>Random Hall '86</em>, or HALL + RANDOM; DECAY 2-3.5 s, SIZE 70-85 %, BASS 1.2-1.4; MOVEMENT (wander) 45-65 %, SPEED (spin) 0.7-1.2 Hz; BUILD 25-45 %. Every delay line drifts on its own smoothed random path, so nothing repeats.</p>
+<p><strong>MODERN recipe</strong> – preset <em>Modern Flagship</em>, or HALL/CHAMBER + MODERN; DIFFUSION 90-100 %, MOVEMENT 15-25 %; TREBLE 0.45-0.55, EARLY 50-60 %, HIGH CUT 12-14 kHz. Two extra diffusion stages, true-stereo input, modulation under half.</p>
+<h2 id="s7"><span class="num">07</span>Putting the reverb in time</h2>
+<p><img alt="Pre-delay and decay in time" src="manual/tempo.png" /></p>
+<p>Set <strong>PRE sync</strong> and <strong>DECAY sync</strong>; Halo reads the host tempo (playing or stopped; 120 BPM if none). Pre-delay: 1/32-1/64 drums, 1/16-1/8 vocals. Decay: 1/4 busy parts, 1/2-1 bar snares and vocals, 2-8 bars pads.</p>
+<p>one beat (ms) = 60000 / BPM · dotted × 1.5 · triplet × 2/3 · 1 bar of 4/4 = 4 beats</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>BPM</th>
+<th>1/32</th>
+<th>1/16</th>
+<th>1/8 T</th>
+<th>1/8</th>
+<th>1/8 D</th>
+<th>1/4</th>
+<th>1/2</th>
+<th>1 bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70</td>
+<td>107 ms</td>
+<td>214 ms</td>
+<td>286 ms</td>
+<td>429 ms</td>
+<td>643 ms</td>
+<td>857 ms</td>
+<td>1714 ms</td>
+<td>3.43 s</td>
+</tr>
+<tr>
+<td>80</td>
+<td>94 ms</td>
+<td>188 ms</td>
+<td>250 ms</td>
+<td>375 ms</td>
+<td>562 ms</td>
+<td>750 ms</td>
+<td>1500 ms</td>
+<td>3.00 s</td>
+</tr>
+<tr>
+<td>90</td>
+<td>83 ms</td>
+<td>167 ms</td>
+<td>222 ms</td>
+<td>333 ms</td>
+<td>500 ms</td>
+<td>667 ms</td>
+<td>1333 ms</td>
+<td>2.67 s</td>
+</tr>
+<tr>
+<td>100</td>
+<td>75 ms</td>
+<td>150 ms</td>
+<td>200 ms</td>
+<td>300 ms</td>
+<td>450 ms</td>
+<td>600 ms</td>
+<td>1200 ms</td>
+<td>2.40 s</td>
+</tr>
+<tr>
+<td>120</td>
+<td>62 ms</td>
+<td>125 ms</td>
+<td>167 ms</td>
+<td>250 ms</td>
+<td>375 ms</td>
+<td>500 ms</td>
+<td>1000 ms</td>
+<td>2.00 s</td>
+</tr>
+<tr>
+<td>140</td>
+<td>54 ms</td>
+<td>107 ms</td>
+<td>143 ms</td>
+<td>214 ms</td>
+<td>321 ms</td>
+<td>429 ms</td>
+<td>857 ms</td>
+<td>1.71 s</td>
+</tr>
+<tr>
+<td>150</td>
+<td>50 ms</td>
+<td>100 ms</td>
+<td>133 ms</td>
+<td>200 ms</td>
+<td>300 ms</td>
+<td>400 ms</td>
+<td>800 ms</td>
+<td>1.60 s</td>
+</tr>
+<tr>
+<td>160</td>
+<td>47 ms</td>
+<td>94 ms</td>
+<td>125 ms</td>
+<td>188 ms</td>
+<td>281 ms</td>
+<td>375 ms</td>
+<td>750 ms</td>
+<td>1.50 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Half-time trap/drill at 140-150: use the 70-75 row and double the note value. To clear before the next downbeat, pick a decay one step shorter than the gap. If a long tail fights the vocal, raise DUCK instead of shortening.</p>
+<h2 id="s8"><span class="num">08</span>DAW setup</h2>
+<p><img alt="Send and return" src="manual/send.png" /></p>
+<p>One Halo on a return at MIX 100 %, post-fader sends from the tracks.</p>
+<ul>
+<li><strong>FL Studio</strong> – Mixer (F9), empty insert named <em>Reverb</em>, Halo in its FX slot at MIX 100 %. Select the vocal insert, click the routing arrow on <em>Reverb</em> to create a send, turn the send knob (~25 %). Or put Halo on the vocal insert at MIX 15-35 %.</li>
+<li><strong>Ableton Live</strong> – Halo on Return A at MIX 100 %; turn up Send A. Second space on Return B.</li>
+<li><strong>Logic Pro</strong> – Send slot → Bus → Aux; Halo (AU) on the Aux at MIX 100 %.</li>
+<li><strong>Studio One</strong> – drag Halo to a channel's Sends to make an FX Channel.</li>
+<li><strong>Cubase</strong> – Project &gt; Add Track &gt; FX Channel, choose Halo, enable sends.</li>
+<li><strong>Reaper</strong> – new track with Halo at MIX 100 %; drag route buttons to it.</li>
+<li><strong>Pro Tools</strong> – needs AAX, not shipped yet; use the standalone app.</li>
+</ul>
+<h2 id="s9"><span class="num">09</span>Recipes</h2>
+<p><img alt="The five spaces" src="manual/spaces.png" /></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Mode, voicing</th>
+<th>Pre</th>
+<th>Decay</th>
+<th>Key moves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rap vocal</td>
+<td>PLATE, MODERN</td>
+<td>1/16</td>
+<td>1/4-1/2</td>
+<td>DUCK 60-80 %, LOW CUT 300 Hz, HIGH CUT 9 kHz</td>
+</tr>
+<tr>
+<td>Sung vocal / R&amp;B</td>
+<td>PLATE or HALL, VINTAGE</td>
+<td>1/8</td>
+<td>1/2-1 bar</td>
+<td>BUILD 30 %, TREBLE 0.45, MOVEMENT 40 %</td>
+</tr>
+<tr>
+<td>Reggaeton vocal</td>
+<td>PLATE, MODERN</td>
+<td>1/16</td>
+<td>1/2</td>
+<td>DUCK 50 %, WIDTH 120 %</td>
+</tr>
+<tr>
+<td>Snare / clap</td>
+<td>PLATE or ROOM</td>
+<td>1/32</td>
+<td>1/4-1/2</td>
+<td>DIFFUSION 70 %, EARLY 60 %, LOW CUT 250 Hz</td>
+</tr>
+<tr>
+<td>Drum bus</td>
+<td>ROOM, MODERN</td>
+<td>0-10 ms</td>
+<td>0.5-0.8 s</td>
+<td>MIX 10-15 % insert, BASS 0.6</td>
+</tr>
+<tr>
+<td>Piano / keys</td>
+<td>CHAMBER or HALL, RANDOM</td>
+<td>20-40 ms</td>
+<td>1.8-3 s</td>
+<td>MOVEMENT 50 %, BUILD 25 %</td>
+</tr>
+<tr>
+<td>Pads</td>
+<td>CATHEDRAL, RANDOM</td>
+<td>1/8 D</td>
+<td>4-8 bars</td>
+<td>MOVEMENT 60 %, SPEED 0.5 Hz, WIDTH 140 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tricks: BUILD 80-100 % + 1/8 pre + 1 bar decay for a reverse-swell feel · FREEZE a chord for a pad · automate a send throw on the last word with 1-bar decay · darker = further back · two sends (short ROOM + long HALL) · sidechain the return to the kick · save a template with Halo on a return.</p>
+<p>Mistakes: MIX under 100 % on a send · no LOW CUT · decay longer than the gap between phrases.</p>
+<h2 id="s10"><span class="num">10</span>Troubleshooting</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not in the DAW</td>
+<td>Rescan; reinstall; check <code>C:\Program Files\Common Files\VST3</code>.</td>
+</tr>
+<tr>
+<td>Sync wrong</td>
+<td>Check project tempo; status line shows the BPM Halo sees.</td>
+</tr>
+<tr>
+<td>Muddy</td>
+<td>LOW CUT 250-400 Hz, BASS below 1.</td>
+</tr>
+<tr>
+<td>Harsh</td>
+<td>HIGH CUT 7-9 kHz, TREBLE 0.3-0.4, or VINTAGE.</td>
+</tr>
+<tr>
+<td>Washed-out vocal</td>
+<td>More PRE-DELAY or DUCK, shorter DECAY.</td>
+</tr>
+<tr>
+<td>Phasey</td>
+<td>MIX 100 % on a send.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s11"><span class="num">11</span>Lab and under the hood</h2>
+<p>The browser Lab (https://epsilonmuz.github.io/Epsilon-Halo/) runs the same engine compiled to WebAssembly. Engines: Dattorro plate tank; 16-line FDN with Hadamard mixing and coprime lengths; 4-point Hermite interpolation; per-line complementary 3-band decay. Measured: CPU 1.5-3.7 %, RT60 within ~10 % per band, IACC 0.02-0.06, freeze within 0.3 dB, zero latency.</p></main>
+<footer>EPSILON SOUNDS · HALO MANUAL</footer>
+</body></html>

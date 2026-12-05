@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epsilon Halo Lab</title>
+<meta name="description" content="Epsilon Halo studio reverb: plate, hall, chamber, room, cathedral. Play the plugin's own engine in your browser.">
+<style>
+  @font-face { font-family: "Epsilon Dial"; src: url("fonts/EpsilonDial-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Epsilon Dial"; src: url("fonts/EpsilonDial-Bold.ttf") format("truetype"); font-weight: 700; }
+  :root { --bg:#090d15; --surface:#101726; --raised:#18223a; --line:#2a3754; --ink:#eef4fc; --muted:#9eacc4; --faint:#66748c;
+          --ice:#8fd8ff; --bass:#ffb36b; --tone:#ffb36b; --motion:#b9a4ff; --treble:#6fe3ff; --r:14px; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font:14px/1.45 "Epsilon Dial", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+         background: radial-gradient(1000px 640px at 32% 30%, #142a52 0%, var(--bg) 64%) fixed, var(--bg); }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 22px; }
+  header { display:flex; align-items:center; gap:22px; padding:20px 0 14px; flex-wrap:wrap; }
+  .word { font-weight:700; font-size:20px; letter-spacing:.28em; position:relative; padding-bottom:12px; }
+  .word svg { position:absolute; left:0; bottom:0; }
+  .title { font-size:36px; font-weight:700; letter-spacing:.22em;
+           background: linear-gradient(90deg, #fff, var(--ice)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .presets { display:flex; gap:6px; align-items:center; margin:0 auto; }
+  .presets select { min-width:240px; font-size:15px; }
+  .manual-btn { color:#07101c; background:linear-gradient(#bfe9ff,#6cc4f0); padding:9px 16px; border-radius:10px; font-weight:700; letter-spacing:.12em; font-size:12px; text-decoration:none; }
+  .card { background:rgba(16,23,38,.92); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; }
+  .label { font-size:10.5px; font-weight:700; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .label::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--dot, var(--ice)); }
+  button, select, input[type=number], .btn { font:inherit; color:var(--ink); background:linear-gradient(#1f2b46,#141d31); border:1px solid var(--line);
+          border-radius:9px; padding:9px 14px; letter-spacing:.08em; font-size:12px; font-weight:700; cursor:pointer; display:inline-block; }
+  button:hover, select:hover, .btn:hover { border-color:#45577e; }
+  button.toggle { color:var(--muted); }
+  button.toggle.on { color:var(--ink); border-color:#4c7da3; box-shadow: inset 0 -3px 0 var(--ice); }
+  button.primary { border-color:var(--ice); color:#07101c; background:linear-gradient(#bfe9ff,#6cc4f0); }
+  .btn { border-color:var(--ice); }
+  .grid { display:grid; grid-template-columns: minmax(0, 1fr) 372px; gap:14px; }
+  /* hero */
+  .herobar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tabs button { padding:7px 16px; }
+  .chips { margin-left:auto; display:flex; gap:6px; align-items:center; font-size:9.5px; letter-spacing:.16em; color:var(--faint); font-weight:700; }
+  .chip { color:var(--ink); white-space:nowrap; background:var(--raised); border-radius:8px; padding:6px 10px; display:flex; gap:12px; font-size:9.5px; }
+  .chip b { font-size:13px; letter-spacing:0; }
+  canvas.view { width:100%; height:auto; aspect-ratio: 1300 / 620; display:block; margin-top:10px; border-radius:12px; border:1px solid var(--line); touch-action:none; }
+  #halo { cursor:grab; } #halo:active { cursor:grabbing; }
+  /* cards */
+  .cards { display:grid; gap:8px; }
+  #modes { grid-template-columns:repeat(5,1fr); }
+  #voicings { grid-template-columns:repeat(3,1fr); margin-top:10px; }
+  .cardbtn { display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:11px; text-align:left; color:var(--muted);
+             background:linear-gradient(#1d2944,#111a2c); letter-spacing:.06em; position:relative; min-height:56px; }
+  .cardbtn svg { flex:none; width:28px; height:28px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .cardbtn span { display:block; } .cardbtn small { display:block; font-weight:400; font-size:10.5px; color:var(--faint); letter-spacing:0; margin-top:2px; }
+  .cardbtn.on { color:var(--ink); border-color:var(--ice); background:linear-gradient(rgba(143,216,255,.22),rgba(143,216,255,0)) , linear-gradient(#24324f,#131c2f); }
+  .cardbtn.on svg { color:var(--ice); }
+  .cardbtn.on::after { content:""; position:absolute; left:50%; bottom:4px; width:28px; height:3px; margin-left:-14px; border-radius:2px; background:var(--ice); }
+  #voicings .cardbtn { justify-content:center; text-align:center; }
+  /* knobs */
+  .knob { display:flex; flex-direction:column; align-items:center; user-select:none; -webkit-user-select:none; }
+  .knob svg { width:var(--d, 64px); height:var(--d, 64px); cursor:ns-resize; touch-action:none; overflow:visible; }
+  .knob .name { font-size:10px; letter-spacing:.16em; color:var(--muted); font-weight:700; margin-top:4px; }
+  .knob output { font-size:13px; font-weight:700; }
+  .knob.hero { --d: 92px; } .knob.hero .name { font-size:11.5px; } .knob.hero output { font-size:18px; }
+  .knob.synced output { color:var(--ice); } .knob.synced svg { opacity:.45; }
+  .knob input[type=range] { display:none; }
+  .main4 { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-top:10px; }
+  .main4 select { margin:4px auto 0; display:block; font-size:12px; padding:5px 10px; }
+  #freeze { width:100%; padding:14px; font-size:14px; letter-spacing:.24em; margin-top:10px; }
+  #freeze.on { background:linear-gradient(#2a5d86,#173a5a); color:#fff; box-shadow: 0 0 24px rgba(143,216,255,.45), inset 0 -3px 0 var(--ice); }
+  .groups { display:grid; grid-template-columns:repeat(3,1fr); margin-top:14px; }
+  .group { padding:0 14px; } .group + .group { border-left:1px solid var(--line); }
+  .group .knobs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
+  /* transport */
+  .transport { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .transport .sp { flex:1; }
+  #file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+  .hint { color:var(--faint); font-size:12px; }
+  .help { display:flex; gap:10px; align-items:center; padding:14px 2px 22px; font-size:13px; color:var(--faint); }
+  .help::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--ice); flex:none; }
+  .help.on { color:var(--ink); }
+  .help .build { margin-left:auto; font-size:10.5px; letter-spacing:.14em; white-space:nowrap; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .groups { grid-template-columns:1fr; } .group + .group { border-left:0; border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+                              #modes { grid-template-columns:repeat(3,1fr); } .presets { margin:0; } }
+  .grid > * { min-width:0; }
+  @media (max-width: 520px) { .wrap { padding:0 12px; } #modes { grid-template-columns:repeat(2,1fr); } .chips { margin-left:0; flex-wrap:wrap; } .chip { padding:5px 8px; gap:8px; }
+                              .title { font-size:28px; } .presets select { min-width:0; flex:1; } .presets { width:100%; }
+                              .group { padding:0; } .group .knobs { gap:2px; } .knob { --d:54px; } .knob .name { font-size:8.5px; letter-spacing:.08em; } .knob output { font-size:12px; }
+                              .knob.hero { --d:80px; } .help .build { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="word">EPSILON<svg width="114" height="8" viewBox="0 0 114 8"><path id="wave" fill="none" stroke="#8fd8ff" stroke-width="1.4"/></svg></div>
+  <div class="title">HALO</div>
+  <div class="presets">
+    <button id="prev" data-help="Previous preset.">&lt;</button>
+    <select id="preset" data-help="PRESETS: pick a starting point."></select>
+    <button id="next" data-help="Next preset.">&gt;</button>
+  </div>
+  <a class="manual-btn" href="manual.html" data-help="The illustrated manual: every control, tempo sync, DAW setup and recipes.">MANUAL</a>
+</header>
+
+<div class="grid">
+  <section>
+    <div class="card">
+      <div class="herobar">
+        <div class="tabs"><button id="tabHalo" class="toggle on" data-help="HALO VIEW: your reverb as light. Drag it: left / right = SIZE, up / down = DECAY.">HALO</button>
+          <button id="tabDecay" class="toggle" data-help="DECAY VIEW: the measured decay of the bass, mids and treble.">DECAY</button></div>
+        <div class="chips" data-help="MEASURED: the real decay times of the bass, mids and treble, measured from the engine's own impulse response.">MEASURED
+          <div class="chip"><span style="color:var(--bass)">BASS</span><b id="rt0" style="color:var(--bass)">--</b></div>
+          <div class="chip"><span>MIDS</span><b id="rt1">--</b></div>
+          <div class="chip"><span style="color:var(--treble)">TREBLE</span><b id="rt2" style="color:var(--treble)">--</b></div>
+        </div>
+      </div>
+      <canvas id="halo" class="view" width="1300" height="620" data-help="THE HALO: your reverb as light. The rings fade as fast as the bass (warm), mids (white) and treble (ice) really decay. Drag: left / right = SIZE, up / down = DECAY. Double-click to reset."></canvas>
+      <canvas id="land" class="view" width="1300" height="620" style="display:none" data-help="DECAY VIEW: the measured decay curves; the marks show where each band reaches -60 dB."></canvas>
+      <div id="modes" class="cards" style="margin-top:12px"></div>
+      <div class="transport">
+        <select id="source" data-help="What to play through Halo: a demo, your own file, or your microphone.">
+          <option value="vocal">Demo vocal</option><option value="snare">Demo drums</option><option value="pluck">Demo plucks</option>
+          <option value="file">Your audio file…</option><option value="mic">Microphone / line in</option>
+        </select>
+        <button id="play" class="primary" data-help="Play the sound through Halo (it loops).">PLAY</button>
+        <button id="bypass" class="toggle" data-help="BYPASS: hear it dry, to compare.">BYPASS</button>
+        <label id="loadBtn" class="btn" for="file" data-help="LOAD AUDIO: play your own sound through Halo (WAV, MP3, M4A...). Or drop a file anywhere on the page.">LOAD AUDIO</label>
+        <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac,.ogg">
+        <button id="render" data-help="RENDER WAV: process your sound through Halo and download it, tail included.">RENDER WAV</button>
+        <span class="sp"></span>
+        <span class="label" style="--dot:var(--ice)">BPM</span><input id="bpm" type="number" min="40" max="240" step="0.5" value="90" style="width:76px" data-help="BPM: your song's tempo, for PRE and DECAY sync.">
+      </div>
+      <div class="hint" id="status" style="margin-top:8px">Press PLAY, or LOAD AUDIO to hear your own sound in the space.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <span class="label">Character</span>
+    <div id="voicings" class="cards"></div>
+    <div style="margin-top:14px"><span class="label">The space</span></div>
+    <div class="main4" id="heroes"></div>
+    <button id="freeze" class="toggle" data-help="FREEZE: holds the reverb forever. Play a chord, press FREEZE and play over it. Press again to let go.">FREEZE</button>
+    <div id="blurb" class="hint" style="margin-top:10px;min-height:18px"></div>
+  </section>
+</div>
+
+<div class="card groups">
+  <div class="group"><span class="label" style="--dot:var(--tone)">Tone</span><div class="knobs" id="g-tone"></div></div>
+  <div class="group"><span class="label" style="--dot:var(--motion)">Motion</span><div class="knobs" id="g-motion"></div></div>
+  <div class="group"><span class="label" style="--dot:var(--ice)">Stage</span><div class="knobs" id="g-stage"></div></div>
+</div>
+
+<div class="help" id="help"><span id="helpText">Hover over any control to see what it does. Double-click a knob to reset it. Drag the halo to shape the space.</span>
+  <span class="build">EPSILON SOUNDS · HALO LAB · BUILD <span id="build">2b62cb7</span></span></div>
+</div>
+<script type="module" src="lab.js?v=2b62cb7"></script>
+</body>
+</html>
