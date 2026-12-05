@@ -23,6 +23,9 @@ struct FakeHost final : juce::AudioPlayHead
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    // the UI palette must be real colours on every compiler (Apple clang once left them transparent)
+    for (auto c : { halo::ui::col::bg0, halo::ui::col::bg1, halo::ui::col::bg2, halo::ui::col::line, halo::ui::col::text, halo::ui::col::quiet, halo::ui::col::faint, halo::ui::col::accent })
+        CHECK (c.getAlpha() == 255 && (c.getARGB() & 0xffffffu) != 0u, "UI palette colour not initialised (%08x)", (unsigned) c.getARGB());
     std::printf ("Epsilon Halo processor tests\n");
     std::unique_ptr<juce::AudioProcessor> base (createPluginFilter());
     auto* proc = dynamic_cast<HaloProcessor*> (base.get());

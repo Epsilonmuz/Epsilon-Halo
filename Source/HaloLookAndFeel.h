@@ -21,14 +21,16 @@ namespace col
         return p;
     }
     inline const epsilon_ui::Palette candy = makePalette();   // (name kept for the shared LookAndFeel code)
-    const juce::Colour bg0    = candy.bg;
-    const juce::Colour bg1    = candy.surface;
-    const juce::Colour bg2    = candy.raised;
-    const juce::Colour line   = candy.line;
-    const juce::Colour text   = candy.ink;
-    const juce::Colour quiet  = candy.inkMuted;
-    const juce::Colour faint  = epsilon_ui::faint (candy);
-    const juce::Colour accent = candy.live;
+    // Plain colour values, NOT copies of `candy`: an inline variable can be initialised after these
+    // (Apple clang does this), which left every colour transparent on macOS. Keep in sync with makePalette().
+    const juce::Colour bg0    { 0xff090d15 };
+    const juce::Colour bg1    { 0xff101726 };
+    const juce::Colour bg2    { 0xff18223a };
+    const juce::Colour line   { 0xff2a3754 };
+    const juce::Colour text   { 0xffeef4fc };
+    const juce::Colour quiet  { 0xff9eacc4 };
+    const juce::Colour faint  = juce::Colour (0xff9eacc4).interpolatedWith (juce::Colour (0xff101726), 0.45f);
+    const juce::Colour accent { 0xff8fd8ff };
 
     // decay bands: bass, mids, treble
     inline juce::Colour band (int b)

@@ -730,7 +730,7 @@ void HaloEditor::timerCallback()
 void HaloEditor::rebuildBackground()
 {
     const float s = scale;
-    background = juce::Image (juce::Image::RGB, juce::jmax (1, getWidth()), juce::jmax (1, getHeight()), false, juce::SoftwareImageType());
+    background = juce::Image (juce::Image::ARGB, juce::jmax (1, getWidth()), juce::jmax (1, getHeight()), true, juce::SoftwareImageType());
     juce::Graphics g (background);
     g.fillAll (col::bg0);
     juce::ColourGradient glow (juce::Colour (0xff142a52), 370.0f * s, 250.0f * s, col::bg0, 980.0f * s, 250.0f * s, true);
