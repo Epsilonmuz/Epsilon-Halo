@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio Version 17
+
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "EpsilonHalo - Standalone Plugin", "EpsilonHalo_StandalonePlugin.vcxproj", "{7FC9FBB8-524E-39CB-8995-4A9E11B61E2C}"
+	ProjectSection(ProjectDependencies) = postProject
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099} = {662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "EpsilonHalo - VST3", "EpsilonHalo_VST3.vcxproj", "{92CD6EF8-44D7-36BC-A35F-B0A2A80280AA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099} = {662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}
+		{2463C1C0-9A54-8761-8533-688BD3028320} = {2463C1C0-9A54-8761-8533-688BD3028320}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "EpsilonHalo - Shared Code", "EpsilonHalo_SharedCode.vcxproj", "{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "EpsilonHalo - VST3 Manifest Helper", "EpsilonHalo_VST3ManifestHelper.vcxproj", "{2463C1C0-9A54-8761-8533-688BD3028320}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{92CD6EF8-44D7-36BC-A35F-B0A2A80280AA}.Debug|x64.ActiveCfg = Debug|x64
+		{92CD6EF8-44D7-36BC-A35F-B0A2A80280AA}.Debug|x64.Build.0 = Debug|x64
+		{92CD6EF8-44D7-36BC-A35F-B0A2A80280AA}.Release|x64.ActiveCfg = Release|x64
+		{92CD6EF8-44D7-36BC-A35F-B0A2A80280AA}.Release|x64.Build.0 = Release|x64
+		{7FC9FBB8-524E-39CB-8995-4A9E11B61E2C}.Debug|x64.ActiveCfg = Debug|x64
+		{7FC9FBB8-524E-39CB-8995-4A9E11B61E2C}.Debug|x64.Build.0 = Debug|x64
+		{7FC9FBB8-524E-39CB-8995-4A9E11B61E2C}.Release|x64.ActiveCfg = Release|x64
+		{7FC9FBB8-524E-39CB-8995-4A9E11B61E2C}.Release|x64.Build.0 = Release|x64
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}.Debug|x64.ActiveCfg = Debug|x64
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}.Debug|x64.Build.0 = Debug|x64
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}.Release|x64.ActiveCfg = Release|x64
+		{662F67D0-8EE6-EBD0-7FF8-A8FBB51AA099}.Release|x64.Build.0 = Release|x64
+		{2463C1C0-9A54-8761-8533-688BD3028320}.Debug|x64.ActiveCfg = Debug|Win32
+		{2463C1C0-9A54-8761-8533-688BD3028320}.Debug|x64.Build.0 = Debug|Win32
+		{2463C1C0-9A54-8761-8533-688BD3028320}.Release|x64.ActiveCfg = Release|Win32
+		{2463C1C0-9A54-8761-8533-688BD3028320}.Release|x64.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

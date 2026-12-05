@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="eHlo01" name="EpsilonHalo" projectType="audioplug" useAppConfig="0"
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" version="1.0.0"
+              companyName="Epsilon Sounds" companyWebsite="https://github.com/Epsilonmuz"
+              bundleIdentifier="com.epsilonsounds.halo" cppLanguageStandard="17"
+              displaySplashScreen="0" reportAppUsage="0" pluginFormats="buildAU,buildStandalone,buildVST3"
+              pluginCharacteristicsValue="" pluginName="Epsilon Halo" pluginDesc="Studio reverb"
+              pluginManufacturer="Epsilon Sounds" pluginManufacturerCode="Epsi"
+              pluginCode="Ehlo" pluginVST3Category="Fx|Reverb" pluginAUMainType="'aufx'"
+              defines="JUCE_WEB_BROWSER=0&#10;JUCE_USE_CURL=0&#10;JUCE_VST3_CAN_REPLACE_VST2=0&#10;JUCE_DISPLAY_SPLASH_SCREEN=0">
+  <MAINGROUP id="eHloMG" name="EpsilonHalo">
+    <GROUP id="ehgsrc" name="Source">
+      <FILE id="ehf000" name="PluginProcessor.h" compile="0" resource="0" file="Source/PluginProcessor.h"/>
+      <FILE id="ehf001" name="PluginProcessor.cpp" compile="1" resource="0" file="Source/PluginProcessor.cpp"/>
+      <FILE id="ehf002" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="ehf003" name="PluginEditor.cpp" compile="1" resource="0" file="Source/PluginEditor.cpp"/>
+      <FILE id="ehf004" name="HaloEngine.h" compile="0" resource="0" file="Source/HaloEngine.h"/>
+      <FILE id="ehf005" name="Presets.h" compile="0" resource="0" file="Source/Presets.h"/>
+      <FILE id="ehf008" name="DecayMeasure.h" compile="0" resource="0" file="Source/DecayMeasure.h"/>
+      <FILE id="ehf006" name="DecayAnalyzer.h" compile="0" resource="0" file="Source/DecayAnalyzer.h"/>
+      <FILE id="ehf007" name="HaloLookAndFeel.h" compile="0" resource="0" file="Source/HaloLookAndFeel.h"/>
+    </GROUP>
+    <GROUP id="ehgdsp" name="DSP">
+      <FILE id="ehd000" name="DspCore.h" compile="0" resource="0" file="Source/dsp/DspCore.h"/>
+      <FILE id="ehd001" name="ReverbParts.h" compile="0" resource="0" file="Source/dsp/ReverbParts.h"/>
+    </GROUP>
+    <GROUP id="ecgshr" name="Shared">
+      <FILE id="ecs000" name="EpsilonPalette.h" compile="0" resource="0"
+            file="Shared/epsilon_ui/EpsilonPalette.h"/>
+      <FILE id="ecs001" name="EpsilonControls.h" compile="0" resource="0"
+            file="Shared/epsilon_ui/EpsilonControls.h"/>
+      <FILE id="ecs002" name="EpsilonSignature.h" compile="0" resource="0"
+            file="Shared/epsilon_ui/EpsilonSignature.h"/>
+      <FILE id="ecs003" name="EpsilonHeader.h" compile="0" resource="0" file="Shared/epsilon_ui/EpsilonHeader.h"/>
+      <FILE id="ecs004" name="EpsilonBrandArt.h" compile="0" resource="0"
+            file="Shared/epsilon_ui/EpsilonBrandArt.h"/>
+      <FILE id="ecs005" name="EpsilonDialFont.h" compile="0" resource="0"
+            file="Shared/epsilon_ui/EpsilonDialFont.h"/>
+    </GROUP>
+  </MAINGROUP>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" optimisation="3" targetName="Epsilon Halo"
+                       osxCompatibility="12.0" macOSDeploymentTarget="12.0"/>
+        <CONFIGURATION isDebug="0" name="Release" optimisation="3" targetName="Epsilon Halo"
+                       osxCompatibility="12.0" macOSDeploymentTarget="12.0"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="JUCE/modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+    <VS2022 targetFolder="Builds/VisualStudio2022">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" optimisation="3" targetName="Epsilon Halo"/>
+        <CONFIGURATION isDebug="0" name="Release" optimisation="3" targetName="Epsilon Halo"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2022>
+    <LINUX_MAKE targetFolder="Builds/LinuxMakefile">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" optimisation="3" targetName="EpsilonHalo"/>
+        <CONFIGURATION isDebug="0" name="Release" optimisation="3" targetName="EpsilonHalo"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="JUCE/modules"/>
+      </MODULEPATHS>
+    </LINUX_MAKE>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"
+               JUCE_WEB_BROWSER="0" JUCE_USE_CURL="0"/>
+  <LIVE_SETTINGS/>
+</JUCERPROJECT>
