@@ -16,6 +16,8 @@ const KNOBS = [
   { id: 'width', name: 'Width', min: 0, max: 150, step: 0.5, value: 100, fmt: (v) => Math.round(v) + ' %', send: (v) => v / 100 },
   { id: 'lowcut', name: 'Low cut', min: 20, max: 1000, step: 1, value: 90, fmt: (v) => Math.round(v) + ' Hz', log: true },
   { id: 'highcut', name: 'High cut', min: 1000, max: 20000, step: 10, value: 11000, fmt: (v) => (v / 1000).toFixed(1) + ' kHz', log: true },
+  { id: 'build', name: 'Build', min: 0, max: 100, step: 0.5, value: 0, fmt: (v) => Math.round(v) + ' %', send: (v) => v / 100 },
+  { id: 'modrate', name: 'Mod rate', min: 0.05, max: 5, step: 0.01, value: 0.8, fmt: (v) => v.toFixed(2) + ' Hz', log: true },
   { id: 'duck', name: 'Duck', min: 0, max: 100, step: 0.5, value: 0, fmt: (v) => Math.round(v) + ' %', send: (v) => v / 100 },
   { id: 'output', name: 'Output', min: -18, max: 6, step: 0.1, value: 0, fmt: (v) => v.toFixed(1) + ' dB' },
 ];
@@ -37,7 +39,7 @@ async function loadMeasurer() {
   const h = ex.halo_create(48000);
   const p = ex.halo_info_json(), mem = new Uint8Array(ex.memory.buffer); let e = p; while (mem[e]) e++;
   state.info = JSON.parse(new TextDecoder().decode(mem.slice(p, e)));
-  const ids = { mode: 0, mix: 1, predelay: 2, decay: 3, size: 4, bass: 5, treble: 6, diffusion: 7, modulation: 8, early: 9, width: 10, lowcut: 11, highcut: 12, duck: 13, freeze: 14, output: 15 };
+  const ids = { mode: 0, mix: 1, predelay: 2, decay: 3, size: 4, bass: 5, treble: 6, diffusion: 7, modulation: 8, early: 9, width: 10, lowcut: 11, highcut: 12, duck: 13, freeze: 14, output: 15, voicing: 16, modrate: 17, build: 18 };
   state.measure = () => {
     for (const [k, v] of Object.entries(state.params)) if (k in ids) ex.halo_set(h, ids[k], Number(v));
     const ptr = ex.halo_measure(h), f = new Float32Array(ex.memory.buffer, ptr, 4 + 3 * 240 + 64);
@@ -50,7 +52,11 @@ function remeasure() { clearTimeout(state.measureTimer); state.measureTimer = se
 function send(param, value) { state.params[param] = value; state.node?.port.postMessage({ param, value }); if (param !== 'mix' && param !== 'duck' && param !== 'output' && param !== 'freeze') remeasure(); }
 
 // ---------------------------------------------------------------- controls
-const setters = {};
+const setters = {}, outputs = {}, knobEls = {}, knobValue = {};
+// tempo sync (same tables as the plugin; beats = quarter notes)
+const PRE_SYNC = [['Free', 0], ['1/64', 1 / 16], ['1/32', 1 / 8], ['1/16 T', 1 / 6], ['1/16', 1 / 4], ['1/16 D', 3 / 8], ['1/8 T', 1 / 3], ['1/8', 1 / 2],
+                  ['1/8 D', 3 / 4], ['1/4 T', 2 / 3], ['1/4', 1], ['1/4 D', 1.5], ['1/2', 2]];
+const DECAY_SYNC = [['Free', 0], ['1/4', 1], ['1/2', 2], ['1 bar', 4], ['2 bars', 8], ['4 bars', 16], ['8 bars', 32]];
 function makeKnob(k, parent) {
   const d = document.createElement('div'); d.className = 'knob' + (k.hero ? ' hero' : '');
   d.innerHTML = `<label>${k.name.toUpperCase()}<output></output></label><input type="range" min="0" max="1000" step="1">`;
@@ -58,13 +64,30 @@ function makeKnob(k, parent) {
   const el = d.querySelector('input'), out = d.querySelector('output');
   const toV = (x) => k.log ? k.min * Math.pow(k.max / k.min, x / 1000) : k.min + (k.max - k.min) * x / 1000;
   const toX = (v) => k.log ? 1000 * Math.log(v / k.min) / Math.log(k.max / k.min) : 1000 * (v - k.min) / (k.max - k.min);
-  const upd = () => { const v = toV(Number(el.value)); out.textContent = k.fmt(v); send(k.id, k.send ? k.send(v) : v); };
-  el.oninput = upd;
+  const upd = () => {
+    const v = toV(Number(el.value)); knobValue[k.id] = v;
+    if (!d.classList.contains('synced')) { out.textContent = k.fmt(v); send(k.id, k.send ? k.send(v) : v); }
+  };
+  el.oninput = upd; outputs[k.id] = out; knobEls[k.id] = d;
   setters[k.id] = (v) => { el.value = String(Math.round(toX(v))); upd(); };
   setters[k.id](k.value);
 }
 KNOBS.filter((k) => k.hero).forEach((k) => makeKnob(k, $('heroes')));
 KNOBS.filter((k) => !k.hero).forEach((k) => makeKnob(k, $('knobs')));
+
+function applySync() {
+  const bpm = Math.max(40, Math.min(240, Number($('bpm').value) || 90)), beat = 60 / bpm;
+  [['predelay', PRE_SYNC[Number($('presync').value)], (b) => b * beat * 1000, (v) => Math.round(v) + ' ms'],
+   ['decay', DECAY_SYNC[Number($('decaysync').value)], (b) => b * beat, (v) => v.toFixed(2) + ' s']].forEach(([id, [name, beats], conv, fmt]) => {
+    const el = knobEls[id];
+    if (beats > 0) { el.classList.add('synced'); const v = conv(beats); outputs[id].textContent = `${name} = ${fmt(v)}`; send(id, v); }
+    else if (el.classList.contains('synced')) { el.classList.remove('synced'); setters[id](knobValue[id]); }
+  });
+}
+PRE_SYNC.forEach(([n], i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n; $('presync').appendChild(o); });
+DECAY_SYNC.forEach(([n], i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n; $('decaysync').appendChild(o); });
+['presync', 'decaysync', 'bpm'].forEach((id) => { $(id).onchange = applySync; });
+function setVoicing(v) { send('voicing', v); [...$('voicings').children].forEach((b, i) => b.classList.toggle('on', i === v)); }
 
 function setMode(m) {
   state.mode = m; send('mode', m);
@@ -78,6 +101,8 @@ function applyPreset(i) {
   setters.mix(p.mix * 100); setters.predelay(p.predelay); setters.decay(p.decay); setters.size(p.size * 100);
   setters.bass(p.bass); setters.treble(p.treble); setters.diffusion(p.diffusion * 100); setters.modulation(p.modulation * 100);
   setters.early(p.early * 100); setters.width(p.width * 100); setters.lowcut(p.lowcut); setters.highcut(p.highcut); setters.duck(p.duck * 100);
+  setVoicing(p.voicing); setters.modrate(p.modrate); setters.build(p.build * 100);
+  $('presync').value = String(p.presync); $('decaysync').value = '0'; applySync();
   if (state.freeze) $('freeze').click();
 }
 
@@ -211,6 +236,10 @@ function tick() { drawLand(); requestAnimationFrame(tick); }
 loadMeasurer().then(() => {
   state.info.modes.forEach((name, i) => {
     const b = document.createElement('button'); b.className = 'toggle'; b.textContent = name; b.onclick = () => setMode(i); $('modes').appendChild(b);
+  });
+  const vt = ['MODERN: ultra-dense, natural, true stereo (the modern flagship sound)', 'RANDOM: spin & wander random modulation, lush (the 80s random hall)', 'VINTAGE: dark, chorused, 12-bit grit (the first digital reverbs)'];
+  state.info.voicings.forEach((name, i) => {
+    const b = document.createElement('button'); b.className = 'toggle'; b.textContent = name; b.title = vt[i]; b.onclick = () => setVoicing(i); $('voicings').appendChild(b);
   });
   state.info.presets.forEach((p, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = p.name; $('preset').appendChild(o); });
   $('preset').onchange = () => applyPreset(Number($('preset').value));

@@ -13,6 +13,7 @@ public:
     void resized() override;
     float scale = 1.0f;
     juce::Slider slider;
+    juce::String overrideText;     // e.g. "1/8 = 167 ms" when tempo-synced
 private:
     juce::String name;
     bool hero;
@@ -58,11 +59,14 @@ private:
     halo::ui::HaloLookAndFeel lnf;
     halo::DecayAnalyzer analyzer;
     halo::ui::DecayLandscape landscape;
-    juce::TextButton modes[halo::NumModes];
+    juce::TextButton modes[halo::NumModes], voicings[halo::NumVoicings];
+    juce::ComboBox preSync, decaySync;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> preSyncAtt, decaySyncAtt;
+    int shownVoicing = -1;
     juce::ComboBox preset;
     juce::TextButton prevPreset { "<" }, nextPreset { ">" }, freeze { "FREEZE" };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> freezeAtt;
-    halo::ui::KnobBox predelay, size, decay, diffusion, modulation, mix, bass, treble, early, width, lowcut, highcut, duck, output;
+    halo::ui::KnobBox predelay, size, decay, diffusion, modulation, mix, bass, treble, early, width, lowcut, highcut, duck, output, build, modrate;
     juce::TooltipWindow tips { this, 600 };
     juce::Image background;
     juce::Array<juce::File> userFiles;

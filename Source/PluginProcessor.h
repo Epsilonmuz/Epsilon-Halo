@@ -34,6 +34,11 @@ public:
     void setStateInformation (const void*, int) override;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    static const juce::StringArray& preSyncNames();
+    static const juce::StringArray& decaySyncNames();
+    static double preSyncBeats (int index);
+    static double decaySyncBeats (int index, double beatsPerBar);
+    std::atomic<double> hostBpm { 120.0 }, hostBeatsPerBar { 4.0 };   // last tempo the host reported
     halo::Params currentParams() const;      // message or audio thread
 
     juce::AudioProcessorValueTreeState apvts;

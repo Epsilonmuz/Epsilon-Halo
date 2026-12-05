@@ -32,6 +32,9 @@
   button.toggle.on { color:var(--ink); border-color:#4c7da3; box-shadow: inset 0 -3px 0 var(--ice); }
   button.primary { border-color:var(--ice); color:#07101c; background:linear-gradient(#bfe9ff,#6cc4f0); }
   #modes { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  #voicings { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  #voicings button { font-size:11px; padding:7px; }
+  .knob.synced input { opacity:.35; } .knob.synced output { color:var(--ice); }
   #land { width:100%; height:auto; aspect-ratio: 1300 / 620; display:block; margin-top:12px; border-radius:10px; }
   .knobs { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 18px; margin-top:14px; }
   .knob label { display:flex; justify-content:space-between; font-size:10.5px; letter-spacing:.14em; color:var(--muted); font-weight:700; }
@@ -59,6 +62,7 @@
   <section>
     <div class="card">
       <div id="modes"></div>
+      <div id="voicings" style="margin-top:8px"></div>
       <canvas id="land" width="1300" height="620"></canvas>
       <p class="hint" style="margin:8px 0 0">The landscape is <b style="color:var(--muted)">measured</b>: the engine renders its own impulse response and these are the real decay curves of the bass, mids and treble.</p>
     </div>
@@ -85,6 +89,11 @@
       </div>
       <div id="blurb" class="hint" style="margin-top:6px;min-height:18px"></div>
       <div class="knobs" id="heroes"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="label">BPM</span><input id="bpm" type="number" min="40" max="240" step="0.5" value="90" style="width:74px">
+        <span class="label">PRE</span><select id="presync" title="Lock pre-delay to a note value"></select>
+        <span class="label">DECAY</span><select id="decaysync" title="Lock the tail to a beat or bar length"></select>
+      </div>
       <div style="margin-top:14px"><button id="freeze" class="toggle" title="Hold the tail forever and play over it">FREEZE</button></div>
       <hr>
       <div class="knobs" id="knobs"></div>

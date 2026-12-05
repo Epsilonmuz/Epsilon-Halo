@@ -42,7 +42,8 @@ void KnobBox::paint (juce::Graphics& g)
     g.drawText (name.toUpperCase(), r.removeFromTop ((hero ? 18.0f : 15.0f) * scale), juce::Justification::centred);
     g.setColour (col::text);
     g.setFont (font ((hero ? 18.0f : 13.0f) * scale, true));
-    g.drawText (slider.getTextFromValue (slider.getValue()), r, juce::Justification::centredTop);
+    g.setColour (overrideText.isNotEmpty() ? col::accent : col::text);
+    g.drawText (overrideText.isNotEmpty() ? overrideText : slider.getTextFromValue (slider.getValue()), r, juce::Justification::centredTop);
 }
 
 // ============================================================================ DecayLandscape
@@ -189,7 +190,9 @@ HaloEditor::HaloEditor (HaloProcessor& p)
       lowcut (p.apvts, "lowcut", "Low cut", "Removes low end from the reverb only. 150-350 Hz keeps 808s and kicks clean."),
       highcut (p.apvts, "highcut", "High cut", "Removes top end from the reverb only. Lower = darker, vintage."),
       duck (p.apvts, "duck", "Duck", "The tail ducks while your dry signal plays and blooms in the gaps: clear vocals with big space."),
-      output (p.apvts, "output", "Output", "Output level.")
+      output (p.apvts, "output", "Output", "Output level."),
+      build (p.apvts, "build", "Build", "Shape / spread: the tail swells in over up to ~0.3 s instead of starting at full level. Great for vocals and pads."),
+      modrate (p.apvts, "modrate", "Mod rate", "Speed of the modulation (SPIN in RANDOM voicing). Slow = subtle drift, fast = shimmer and chorus.")
 {
     setLookAndFeel (&lnf);
     addAndMakeVisible (landscape);
@@ -216,6 +219,30 @@ HaloEditor::HaloEditor (HaloProcessor& p)
         addAndMakeVisible (b);
     }
 
+    const char* vTips[] = { "MODERN: ultra-dense, natural, true stereo, almost no modulation (the modern flagship sound).",
+                            "RANDOM: random-walk spin and wander modulation, lush and swimmy (the classic 80s random hall).",
+                            "VINTAGE: dark ~10 kHz bandwidth, chorused motion and early 12-bit grit (the first digital reverbs, 1976)." };
+    for (int v = 0; v < halo::NumVoicings; ++v)
+    {
+        auto& b = voicings[v];
+        b.setButtonText (halo::voicingName (v));
+        b.setTooltip (vTips[v]);
+        b.onClick = [this, v]
+        {
+            if (auto* prm = proc.apvts.getParameter ("voicing"))
+            { prm->beginChangeGesture(); prm->setValueNotifyingHost (prm->convertTo0to1 ((float) v)); prm->endChangeGesture(); }
+        };
+        addAndMakeVisible (b);
+    }
+    preSync.addItemList (HaloProcessor::preSyncNames(), 1);
+    decaySync.addItemList (HaloProcessor::decaySyncNames(), 1);
+    preSync.setTooltip ("Lock PRE-DELAY to a note value at your project tempo (Free = use the knob).");
+    decaySync.setTooltip ("Lock DECAY so the tail dies away (-60 dB) over a beat, a bar or more at your project tempo (Free = use the knob).");
+    preSyncAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (p.apvts, "presync", preSync);
+    decaySyncAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (p.apvts, "decaysync", decaySync);
+    addAndMakeVisible (preSync);
+    addAndMakeVisible (decaySync);
+
     preset.getProperties().set ("fontSize", 15.0);
     preset.setTooltip ("Factory presets and your own. Save your sound with \"Save preset...\".");
     preset.onChange = [this] { presetChosen(); };
@@ -230,7 +257,7 @@ HaloEditor::HaloEditor (HaloProcessor& p)
     freezeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (p.apvts, "freeze", freeze);
     addAndMakeVisible (freeze);
 
-    for (auto* k : { &predelay, &size, &decay, &diffusion, &modulation, &mix, &bass, &treble, &early, &width, &lowcut, &highcut, &duck, &output })
+    for (auto* k : { &predelay, &size, &decay, &diffusion, &modulation, &mix, &bass, &treble, &early, &width, &lowcut, &highcut, &duck, &output, &build, &modrate })
         addAndMakeVisible (k);
 
     setResizable (true, true);
@@ -245,6 +272,7 @@ HaloEditor::~HaloEditor()
 {
     stopTimer();
     freezeAtt.reset();
+    preSyncAtt.reset(); decaySyncAtt.reset();
     setLookAndFeel (nullptr);
 }
 
@@ -329,6 +357,19 @@ void HaloEditor::timerCallback()
         for (int m = 0; m < halo::NumModes; ++m) modes[m].setToggleState (m == p.mode, juce::dontSendNotification);
         early.setEnabled (p.mode != halo::Plate);
     }
+    const int v = (int) proc.apvts.getRawParameterValue ("voicing")->load();
+    if (v != shownVoicing)
+    {
+        shownVoicing = v;
+        for (int i = 0; i < halo::NumVoicings; ++i) voicings[i].setToggleState (i == v, juce::dontSendNotification);
+    }
+    {
+        const int ps = preSync.getSelectedItemIndex(), ds = decaySync.getSelectedItemIndex();
+        const auto pre = ps > 0 ? HaloProcessor::preSyncNames()[ps] + " = " + juce::String (juce::roundToInt (p.predelayMs)) + " ms" : juce::String();
+        const auto dec = ds > 0 ? HaloProcessor::decaySyncNames()[ds] + " = " + juce::String (p.decay, 2) + " s" : juce::String();
+        if (pre != predelay.overrideText) { predelay.overrideText = pre; predelay.slider.setEnabled (ps == 0); predelay.repaint(); }
+        if (dec != decay.overrideText) { decay.overrideText = dec; decay.slider.setEnabled (ds == 0); decay.repaint(); }
+    }
     const float live = proc.engine.status.wetLevel.load();
     if (std::abs (live - landscape.live) > 0.002f || landscape.frozen != p.freeze)
     {
@@ -340,6 +381,7 @@ void HaloEditor::timerCallback()
     const auto dot = juce::String::fromUTF8 ("  \xc2\xb7  ");
     juce::String text = juce::String (halo::modeName (p.mode)) + dot + "DECAY " + juce::String (p.decay, 2) + " s" + dot
                         + "PRE-DELAY " + juce::String (juce::roundToInt (p.predelayMs)) + " ms" + dot + "LATENCY 0"
+                        + dot + juce::String (proc.hostBpm.load(), 1) + " BPM" + dot + halo::voicingName (p.voicing)
                         + (p.freeze ? dot + "FROZEN" : juce::String());
    #if JUCE_DEBUG && ! defined (__OPTIMIZE__)
     text << dot << "SLOW UNOPTIMISED BUILD";
@@ -402,6 +444,8 @@ void HaloEditor::rebuildBackground()
     g.setFont (font (10.5f * s, true, 0.18f));
     g.drawText ("PRESET", juce::Rectangle<float> (kIn * s, 92.0f * s, 200.0f * s, 14.0f * s), juce::Justification::left);
     g.drawText ("MEASURED DECAY (RT60)", juce::Rectangle<float> (kIn * s, 566.0f * s, kInW * s, 14.0f * s), juce::Justification::left);
+    g.drawText ("PRE", juce::Rectangle<float> (336.0f * s, 504.0f * s, 58.0f * s, 30.0f * s), juce::Justification::centredRight);
+    g.drawText ("DECAY", juce::Rectangle<float> (514.0f * s, 504.0f * s, 56.0f * s, 30.0f * s), juce::Justification::centredRight);
     g.setColour (col::line);
     for (float y : { 318.0f, 438.0f, 556.0f })
         g.drawHorizontalLine ((int) (y * s), kIn * s, (kIn + kInW) * s);
@@ -447,12 +491,19 @@ void HaloEditor::resized()
     landscape.scale = s;
     landscape.setBounds (R (36, 138, 648, 332));
 
-    for (auto* k : { &predelay, &size, &decay, &diffusion, &modulation, &mix, &bass, &treble, &early, &width, &lowcut, &highcut, &duck, &output }) k->scale = s;
-    predelay.setBounds (R (40, 520, 120, 160));
-    size.setBounds (R (160, 520, 120, 160));
-    decay.setBounds (R (280, 500, 160, 186));
-    diffusion.setBounds (R (440, 520, 120, 160));
-    modulation.setBounds (R (560, 520, 120, 160));
+    for (auto* k : { &predelay, &size, &decay, &diffusion, &modulation, &mix, &bass, &treble, &early, &width, &lowcut, &highcut, &duck, &output, &build, &modrate }) k->scale = s;
+    // row 1: VOICING | PRE sync | DECAY sync
+    for (int v = 0; v < halo::NumVoicings; ++v) voicings[v].setBounds (R (36 + 100.0f * (float) v, 504, 96, 30));
+    preSync.setBounds (R (396, 504, 112, 30));
+    decaySync.setBounds (R (572, 504, 112, 30));
+    // row 2: the space knobs
+    predelay.setBounds (R (36, 546, 88, 140));
+    size.setBounds (R (124, 546, 88, 140));
+    decay.setBounds (R (212, 538, 130, 150));
+    build.setBounds (R (342, 546, 88, 140));
+    diffusion.setBounds (R (430, 546, 88, 140));
+    modulation.setBounds (R (518, 546, 83, 140));
+    modrate.setBounds (R (601, 546, 83, 140));
 
     prevPreset.setBounds (R (kIn, 110, 40, 38));
     preset.setBounds (R (kIn + 48, 110, kInW - 96, 38));

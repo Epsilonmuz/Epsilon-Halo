@@ -1,6 +1,7 @@
 // Epsilon Halo lab - AudioWorklet running the plugin's own C++ reverb engine (halo.wasm).
 const PARAM = { mode: 0, mix: 1, predelay: 2, decay: 3, size: 4, bass: 5, treble: 6, diffusion: 7, modulation: 8,
-                early: 9, width: 10, lowcut: 11, highcut: 12, duck: 13, freeze: 14, output: 15 };
+                early: 9, width: 10, lowcut: 11, highcut: 12, duck: 13, freeze: 14, output: 15,
+                voicing: 16, modrate: 17, build: 18 };
 
 class EpsilonHaloProcessor extends AudioWorkletProcessor {
   constructor(options) {

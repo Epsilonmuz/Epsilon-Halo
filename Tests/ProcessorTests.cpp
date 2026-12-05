@@ -9,6 +9,15 @@
 #include <cstdlib>
 
 static int failures = 0;
+struct FakeHost final : juce::AudioPlayHead
+{
+    double bpm = 90.0;
+    juce::Optional<PositionInfo> getPosition() const override
+    {
+        PositionInfo p; p.setBpm (bpm); p.setIsPlaying (true); p.setPpqPosition (0.0); p.setTimeSignature (TimeSignature { 4, 4 });
+        return p;
+    }
+};
 #define CHECK(cond, ...) do { if (! (cond)) { ++failures; std::printf ("  FAIL: " __VA_ARGS__); std::printf ("\n"); } } while (0)
 
 int main (int argc, char** argv)
@@ -21,7 +30,7 @@ int main (int argc, char** argv)
     if (proc == nullptr) return 1;
 
     for (auto* id : { "mode", "mix", "predelay", "decay", "size", "bass", "treble", "diffusion", "modulation", "early", "width",
-                      "lowcut", "highcut", "duck", "freeze", "output" })
+                      "lowcut", "highcut", "duck", "freeze", "output", "voicing", "modrate", "build", "presync", "decaysync" })
         CHECK (proc->apvts.getParameter (id) != nullptr, "missing parameter %s", id);
 
     juce::AudioProcessor::BusesLayout mono, stereo, monoStereo;
@@ -88,6 +97,28 @@ int main (int argc, char** argv)
         CHECK (std::abs (proc->apvts.getRawParameterValue ("decay")->load() - 7.5f) < 0.05f, "user preset did not restore decay");
         CHECK (files.size() == 1 && proc->deleteUserPreset (files[0]), "delete");
         dir.deleteRecursively();
+    }
+
+    // tempo sync: at 90 BPM a 1/8 note is 333 ms, a dotted 1/8 is 500 ms, a bar is 2.67 s
+    {
+        FakeHost host;
+        proc->setPlayHead (&host);
+        proc->setPlayConfigDetails (2, 2, 48000.0, 256);
+        proc->prepareToPlay (48000.0, 256);
+        juce::AudioBuffer<float> b (2, 256); b.clear();
+        juce::MidiBuffer m;
+        proc->processBlock (b, m);
+        auto setChoice = [&] (const char* id, int i) { auto* prm = proc->apvts.getParameter (id); prm->setValueNotifyingHost (prm->convertTo0to1 ((float) i)); };
+        setChoice ("presync", 7); setChoice ("decaysync", 3);
+        auto q = proc->currentParams();
+        std::printf ("sync at 90 BPM: 1/8 -> %.1f ms, 1 bar -> %.3f s\n", q.predelayMs, q.decay);
+        CHECK (std::abs (q.predelayMs - 333.3f) < 0.5f, "1/8 at 90 BPM should be 333 ms (got %.1f)", q.predelayMs);
+        CHECK (std::abs (q.decay - 2.6667f) < 0.01f, "1 bar at 90 BPM should be 2.667 s (got %.3f)", q.decay);
+        setChoice ("presync", 8);
+        CHECK (std::abs (proc->currentParams().predelayMs - 500.0f) < 0.5f, "dotted 1/8 at 90 BPM should be 500 ms");
+        setChoice ("presync", 0); setChoice ("decaysync", 0);
+        proc->setPlayHead (nullptr);
+        proc->releaseResources();
     }
 
     juce::MemoryBlock state;

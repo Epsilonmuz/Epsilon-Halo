@@ -11,6 +11,16 @@
 namespace halo
 {
 enum Mode : int { Plate = 0, Hall, Chamber, Room, Cathedral, NumModes };
+// Voicings: the character of three generations of high-end hardware.
+//   MODERN  - extra-dense true stereo, barely-there modulation, full bandwidth (the modern flagship sound)
+//   RANDOM  - random-walk "spin and wander" modulation and a lush, swimmy tail (the classic 80s random hall)
+//   VINTAGE - dark ~10 kHz bandwidth, chorused modulation and a touch of early 12-bit converter grit (1976)
+enum Voicing : int { Modern = 0, Random, Vintage, NumVoicings };
+inline const char* voicingName (int v)
+{
+    static const char* n[] = { "MODERN", "RANDOM", "VINTAGE" };
+    return (v >= 0 && v < NumVoicings) ? n[v] : "";
+}
 
 inline const char* modeName (int m)
 {
@@ -36,6 +46,9 @@ struct Params
     float duck = 0.0f;          // 0..1
     bool freeze = false;
     float outGain = 1.0f;
+    int voicing = Modern;
+    float modRate = 0.8f;       // Hz (spin)
+    float build = 0.0f;         // 0..1 shape / spread: the tail swells in instead of starting at full level
 };
 
 struct Status
@@ -52,14 +65,14 @@ public:
     void prepare (double sampleRate, int /*maxBlock*/)
     {
         sr = (float) (sampleRate > 0 ? sampleRate : 48000.0);
-        preL.prepare ((int) (0.52f * sr)); preR.prepare ((int) (0.52f * sr));
+        preL.prepare ((int) (0.86f * sr)); preR.prepare ((int) (0.86f * sr));   // 500 ms pre-delay + 280 ms build spread
         er.prepare (sr);
         plate.prepare (sr);
         fdn.prepare (sr);
         duckEnv.prepare (sr, 5.0f, 250.0f);
         meter.prepare (sr, 1.0f, 300.0f);
         inMeter.prepare (sr, 1.0f, 300.0f);
-        configured = -1;
+        configured = -1; lastVoicing = -1;
         reset();
     }
 
@@ -85,6 +98,20 @@ public:
         else fdn.setDecay (rtLow * 1.07f, rtMid * 1.07f, rtHigh * 1.07f, size, 250.0f, 3500.0f, p.freeze);   // +7 %: interpolation + ER losses, calibrated by measurement
         if (std::abs (size - erSize) > 0.01f && configured >= 0) { erSize = size; configureEr (configured, size); }
 
+        const int voicing = std::clamp (p.voicing, 0, NumVoicings - 1);
+        const float modDepth = voicing == Modern ? p.modulation * 0.45f : (voicing == Vintage ? std::min (1.0f, p.modulation * 1.5f + 0.15f) : p.modulation);
+        fdn.setCharacter (voicing == Random, dsp::clampf (p.modRate, 0.05f, 6.0f) * (voicing == Vintage ? 1.2f : 1.0f), voicing == Modern);
+        if (voicing != lastVoicing)
+        {
+            lastVoicing = voicing;
+            for (auto& f : vint) f.set (voicing == Vintage ? 9500.0f : 20000.0f, sr);
+        }
+        // BUILD: four taps of the pre-delay line feed the tail with rising gains, so it swells in
+        const float spreadS = (0.04f + 0.24f * p.build) * sr;
+        float bg[4];
+        for (int k = 0; k < 4; ++k) bg[k] = k == 0 ? 1.0f - 0.85f * p.build : p.build * (0.35f + 0.25f * (float) k);
+        { float sum = 0.0f; for (float v : bg) sum += v * v; const float nrm = 1.0f / std::sqrt (std::max (1e-6f, sum)); for (float& v : bg) v *= nrm; }
+
         const float preTarget = dsp::clampf (p.predelayMs, 0.0f, 500.0f) * 0.001f * sr + 2.0f;
         if (preSm < 0.0f) preSm = preTarget;
         const float erLevel = configured == Plate ? 0.0f : p.early;
@@ -106,16 +133,36 @@ public:
             preSm += 0.001f * (preTarget - preSm);
             preL.write (dl * inGain); preR.write (dr * inGain);
             const float pl = preL.readFrac (preSm), pr = preR.readFrac (preSm);
+            float bl = pl, br = pr;
+            if (p.build > 0.001f)
+            {
+                bl = bg[0] * pl; br = bg[0] * pr;
+                for (int k = 1; k < 4; ++k)
+                {
+                    const float d = preSm + spreadS * (float) k / 3.0f;
+                    bl += bg[k] * preL.readFrac (d); br += bg[k] * preR.readFrac (d);
+                }
+            }
 
             float el = 0.0f, eR = 0.0f;
             er.process (pl, pr, el, eR);
             float ll = 0.0f, lr = 0.0f;
             if (configured == Plate)
-                plate.process (0.5f * (pl + pr), p.diffusion, p.modulation, ll, lr, p.freeze);
+                plate.process (0.5f * (bl + br), p.diffusion, modDepth, ll, lr, p.freeze);
             else
-                fdn.process (pl + 0.3f * el, pr + 0.3f * eR, p.diffusion, p.modulation, ll, lr, p.freeze);
+                fdn.process (bl + 0.3f * el, br + 0.3f * eR, p.diffusion, modDepth, ll, lr, p.freeze);
 
             float wl = (erLevel * el + ll) * wetGain * fade, wr = (erLevel * eR + lr) * wetGain * fade;
+            if (voicing == Vintage)
+            {
+                // dark early-digital bandwidth, then a 12-bit word with TPDF dither, then gentle converter drive
+                wl = vint[0].tick (wl); wr = vint[1].tick (wr);
+                constexpr float q = 1.0f / 2048.0f;
+                // (only while there is signal: silence stays silent, no constant hiss)
+                if (std::fabs (wl) > 4.0f * q) wl = std::round ((wl + q * 0.5f * (grit.uni() - grit.uni())) / q) * q;
+                if (std::fabs (wr) > 4.0f * q) wr = std::round ((wr + q * 0.5f * (grit.uni() - grit.uni())) / q) * q;
+                wl = dsp::softSat (wl * 1.1f) / 1.1f; wr = dsp::softSat (wr * 1.1f) / 1.1f;
+            }
             // width (M/S)
             const float mid = 0.5f * (wl + wr), side = 0.5f * (wl - wr) * p.width;
             wl = mid + side; wr = mid - side;
@@ -163,6 +210,9 @@ private:
     }
 
     float sr = 48000.0f, preSm = -1.0f, fade = 1.0f, erSize = 1.0f;
+    int lastVoicing = -1;
+    halo::dsp::Lp2 vint[2];
+    dsp::Rng grit;
     int configured = -1, pendingMode = -1;
     dsp::DelayLine preL, preR;
     dsp::EarlyReflections er;

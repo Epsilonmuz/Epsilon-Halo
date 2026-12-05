@@ -19,7 +19,7 @@ EXPORT (halo_right) float* halo_right (Instance* x) { return x->R; }
 EXPORT (halo_reset) void halo_reset (Instance* x) { x->engine.reset(); }
 
 // id: 0 mode 1 mix 2 predelayMs 3 decay 4 size 5 lowMult 6 highMult 7 diffusion 8 modulation
-//     9 early 10 width 11 lowCut 12 highCut 13 duck 14 freeze 15 output dB
+//     9 early 10 width 11 lowCut 12 highCut 13 duck 14 freeze 15 output dB 16 voicing 17 modRate 18 build
 EXPORT (halo_set) void halo_set (Instance* x, int id, double v)
 {
     auto& p = x->params;
@@ -32,6 +32,7 @@ EXPORT (halo_set) void halo_set (Instance* x, int id, double v)
         case 9: p.early = f; break;            case 10: p.width = f; break;       case 11: p.lowCut = f; break;
         case 12: p.highCut = f; break;         case 13: p.duck = f; break;        case 14: p.freeze = v > 0.5; break;
         case 15: p.outGain = (float) std::pow (10.0, v / 20.0); break;
+        case 16: p.voicing = (int) v; break;   case 17: p.modRate = f; break;     case 18: p.build = f; break;
         default: break;
     }
 }
@@ -62,7 +63,7 @@ EXPORT (halo_info_json) const char* halo_info_json()
     static char buf[8192];
     int n = 0, pc = 0;
     const auto* t = halo::presets (pc);
-    n += std::snprintf (buf + n, sizeof (buf) - (size_t) n, "{\"modes\":[");
+    n += std::snprintf (buf + n, sizeof (buf) - (size_t) n, "{\"voicings\":[\"MODERN\",\"RANDOM\",\"VINTAGE\"],\"modes\":[");
     for (int m = 0; m < halo::NumModes; ++m) n += std::snprintf (buf + n, sizeof (buf) - (size_t) n, "%s\"%s\"", m ? "," : "", halo::modeName (m));
     n += std::snprintf (buf + n, sizeof (buf) - (size_t) n, "],\"presets\":[");
     for (int i = 0; i < pc; ++i)
@@ -70,10 +71,11 @@ EXPORT (halo_info_json) const char* halo_info_json()
         const auto& p = t[i];
         n += std::snprintf (buf + n, sizeof (buf) - (size_t) n,
             "%s{\"name\":\"%s\",\"blurb\":\"%s\",\"mode\":%d,\"mix\":%g,\"predelay\":%g,\"decay\":%g,\"size\":%g,\"bass\":%g,\"treble\":%g,"
-            "\"diffusion\":%g,\"modulation\":%g,\"early\":%g,\"width\":%g,\"lowcut\":%g,\"highcut\":%g,\"duck\":%g}",
+            "\"diffusion\":%g,\"modulation\":%g,\"early\":%g,\"width\":%g,\"lowcut\":%g,\"highcut\":%g,\"duck\":%g,"
+            "\"voicing\":%d,\"modrate\":%g,\"build\":%g,\"presync\":%d}",
             i ? "," : "", p.name, p.blurb, p.mode, (double) p.mix, (double) p.predelayMs, (double) p.decay, (double) p.size, (double) p.lowMult,
             (double) p.highMult, (double) p.diffusion, (double) p.modulation, (double) p.early, (double) p.width, (double) p.lowCut,
-            (double) p.highCut, (double) p.duck);
+            (double) p.highCut, (double) p.duck, p.voicing, (double) p.modRate, (double) p.build, p.preSync);
     }
     std::snprintf (buf + n, sizeof (buf) - (size_t) n, "]}");
     return buf;

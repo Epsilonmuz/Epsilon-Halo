@@ -59,6 +59,26 @@ try {
   check(Math.abs(rt6 - 6) < 1.5, `measured mid RT60 follows DECAY (${rt6.toFixed(2)} s for 6 s)`);
   await js(`(() => { const el = document.querySelector('#heroes input'); el.value = String(Math.round(1000 * Math.log(2.6 / 0.2) / Math.log(30 / 0.2))); el.oninput(); })()`);
 
+  // tempo sync: 90 BPM, PRE 1/8 -> 333 ms; DECAY 1 bar -> 2.67 s and the measurement follows
+  const sync = await js(`(async () => {
+      document.getElementById('bpm').value = '90';
+      const p = document.getElementById('presync'); p.value = '7'; p.onchange();
+      const d = document.getElementById('decaysync'); d.value = '3'; d.onchange();
+      await new Promise(r => setTimeout(r, 1200));
+      const out = { pre: window.__haloState.params.predelay, decay: window.__haloState.params.decay, rt: window.__haloState.measured.rt[1] };
+      p.value = '0'; p.onchange(); d.value = '0'; d.onchange();
+      return out; })()`);
+  console.log('  sync', JSON.stringify(sync));
+  check(Math.abs(sync.pre - 333.3) < 1 && Math.abs(sync.decay - 2.667) < 0.01, 'tempo sync turns 1/8 and 1 bar into 333 ms and 2.67 s at 90 BPM');
+  check(Math.abs(sync.rt - 2.667) < 0.6, `measured decay follows the synced bar (${sync.rt.toFixed(2)} s)`);
+
+  // voicings
+  const vo = await js(`(async () => { const b = document.getElementById('voicings').children, out = [];
+      for (let i = 0; i < b.length; i++) { b[i].click(); await new Promise(r => setTimeout(r, 500)); out.push(window.__haloState.measured.rt[1]); }
+      b[0].click(); return out; })()`);
+  console.log('  per-voicing mid RT60', JSON.stringify(vo.map((v) => +v.toFixed(2))));
+  check(vo.length === 3 && vo.every((v) => v > 1.6 && v < 3.6), 'all three voicings work and keep the decay');
+
   // every mode measures something sensible
   const modes = await js(`(async () => { const out = []; const b = document.getElementById('modes').children;
       for (let i = 0; i < b.length; i++) { b[i].click(); await new Promise(r => setTimeout(r, 400)); out.push(window.__haloState.measured.rt[1]); } b[1].click(); return out; })()`);

@@ -105,13 +105,32 @@ private:
 // Two incommensurate sines: smooth, non-periodic-sounding modulation for delay lines.
 struct SmoothLfo
 {
-    float p1 = 0.0f, p2 = 0.0f, r1 = 0.0f, r2 = 0.0f;
-    void set (float hz1, float hz2, float fs, float phase) { r1 = hz1 / fs; r2 = hz2 / fs; p1 = phase; p2 = phase * 1.7f; }
+    float p1 = 0.0f, p2 = 0.0f, r1 = 0.0f, r2 = 0.0f, b1 = 0.0f, b2 = 0.0f;
+    void set (float hz1, float hz2, float fs, float phase) { b1 = r1 = hz1 / fs; b2 = r2 = hz2 / fs; p1 = phase; p2 = phase * 1.7f; }
+    void setRateScale (float k) { r1 = b1 * k; r2 = b2 * k; }
     float next()
     {
         p1 += r1; if (p1 >= 1.0f) p1 -= 1.0f;
         p2 += r2; if (p2 >= 1.0f) p2 -= 1.0f;
         return 0.62f * std::sin (kTwoPi * p1) + 0.38f * std::sin (kTwoPi * p2);
+    }
+};
+
+// Random-walk modulation ("spin and wander", as in the classic random halls): every 1/rate seconds a
+// new random target; smooth (raised-cosine) glide between targets. Never repeats, so no periodic
+// chorus and no fixed resonances: the colorations of a static network are smeared away.
+struct RandomLfo
+{
+    float cur = 0.0f, target = 0.0f, from = 0.0f, ph = 1.0f, rate = 0.0f, jitter = 1.0f;
+    Rng rng;
+    void seed (std::uint64_t s) { rng.seed (s); jitter = 0.7f + 0.6f * rng.uni(); }
+    void setRate (float hz, float fs) { rate = hz * jitter / fs; }
+    float next()
+    {
+        ph += rate;
+        if (ph >= 1.0f) { ph -= std::floor (ph); from = target; target = rng.bi(); }
+        cur = from + (target - from) * (0.5f - 0.5f * std::cos (kPi * ph));
+        return cur;
     }
 };
 
@@ -253,8 +272,10 @@ public:
             lines[i].prepare ((int) (0.40f * fs));             // up to ~400 ms per line (cathedral at max size)
             Rng r; r.seed ((std::uint64_t) (i * 7919 + 13));
             lfo[i].set (0.11f + 0.5f * r.uni(), 0.37f + 0.9f * r.uni(), fs, r.uni());
+            rnd[i].seed ((std::uint64_t) (i * 104729 + 7));
+            rnd[i].setRate (0.8f, fs);
         }
-        for (int i = 0; i < 4; ++i) diff[i].prepare ((int) (0.012f * fs));
+        for (int i = 0; i < 6; ++i) diff[i].prepare ((int) (0.012f * fs));
         clear();
     }
     void clear()
@@ -262,6 +283,12 @@ public:
         for (auto& l : lines) l.clear();
         for (auto& d : decay) d.clear();
         for (auto& d : diff) d.clear();
+    }
+    // modulation style: smooth sines (rate x) or random walk (spin = rateHz); extra input diffusion
+    void setCharacter (bool randomWalk, float rateHz, bool dense)
+    {
+        useRandom = randomWalk; extraDense = dense;
+        for (int i = 0; i < N; ++i) { rnd[i].setRate (rateHz, sr); lfo[i].setRateScale (rateHz / 0.8f); }
     }
     // spread N line lengths geometrically between minMs and maxMs, nudged apart so no two share a factor
     void configure (float minMs, float maxMs)
@@ -280,6 +307,7 @@ public:
         for (int i = 0; i < N; ++i) tmp[i] = base[perm[i]];
         std::copy (tmp, tmp + N, base);
         diffLen[0] = 0.0047f * sr; diffLen[1] = 0.0036f * sr; diffLen[2] = 0.0079f * sr; diffLen[3] = 0.0061f * sr;
+        diffLen[4] = 0.0029f * sr; diffLen[5] = 0.0053f * sr;
     }
     void setDecay (float rtLow, float rtMid, float rtHigh, float size, float crossLow, float crossHigh, bool freeze)
     {
@@ -301,12 +329,13 @@ public:
         m = diff[1].process (m, diffLen[1], g);
         s = diff[2].process (s, diffLen[2], g);
         s = diff[3].process (s, diffLen[3], g);
+        if (extraDense) { m = diff[4].process (m, diffLen[4], g); s = diff[5].process (s, diffLen[5], g); }
 
         float y[N];
         const float depth = modDepth * 0.0009f * sr;      // up to ~0.9 ms of excursion
         for (int i = 0; i < N; ++i)
         {
-            const float m = lfo[i].next();
+            const float m = useRandom ? rnd[i].next() : lfo[i].next();
             // frozen: integer, unmodulated reads -> the loop is exactly lossless (orthogonal mix, unity gains)
             y[i] = decay[i].process (exact ? lines[i].read ((int) std::lround (base[i] * sizeSm))
                                            : lines[i].readFrac (base[i] * sizeSm + depth * (1.0f + m)));
@@ -343,7 +372,9 @@ private:
     DelayLine lines[N];
     ThreeBandDecay decay[N];
     SmoothLfo lfo[N];
-    Allpass diff[4];
-    float base[N] {}, diffLen[4] {};
+    RandomLfo rnd[N];
+    Allpass diff[6];
+    float base[N] {}, diffLen[6] {};
+    bool useRandom = false, extraDense = false;
 };
 } // namespace halo::dsp

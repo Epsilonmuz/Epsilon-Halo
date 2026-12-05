@@ -126,6 +126,35 @@ int main()
         CHECK (ic < 0.4, "%s left/right too correlated (IACC %.2f)", halo::modeName (mode), ic);
     }
 
+    // 1b. every VOICING keeps the decay accurate, the tail dense and decorrelated, no ringing
+    for (int v = 0; v < halo::NumVoicings; ++v)
+        for (int mode : { (int) halo::Plate, (int) halo::Hall, (int) halo::Room })
+        {
+            halo::Params p; p.mode = mode; p.voicing = v; p.decay = 2.0f; p.lowMult = 1.0f; p.highMult = 1.0f; p.modulation = 0.6f;
+            const auto ir = impulse (p, sr, 6.0);
+            std::vector<float> mono (ir.L.size());
+            for (size_t i = 0; i < mono.size(); ++i) mono[i] = 0.5f * (ir.L[i] + ir.R[i]);
+            const double mid = rt60 (mono, sr, 1000.0f), ic = iacc (ir, 0.08, 1.0), ring = ringing (mono, sr), ned = echoDensity (ir.L, sr, 0.25);
+            std::printf ("%-7s %-9s RT60 mid %.2f s | IACC %.2f | ringing %.1f dB | density %.2f\n", halo::voicingName (v), halo::modeName (mode), mid, ic, ring, ned);
+            CHECK (std::fabs (mid - 2.0) < 0.5, "%s %s mid RT60 %.2f", halo::voicingName (v), halo::modeName (mode), mid);
+            CHECK (ic < 0.4 && ring < 12.0, "%s %s IACC %.2f ringing %.1f", halo::voicingName (v), halo::modeName (mode), ic, ring);
+        }
+
+    // 1c. BUILD moves the energy later (the tail swells in)
+    {
+        auto centroid = [&] (float build)
+        {
+            halo::Params p; p.mode = halo::Hall; p.build = build; p.decay = 2.0f; p.early = 0.0f;
+            const auto ir = impulse (p, sr, 3.0);
+            double num = 0, den = 0;
+            for (size_t i = 0; i < (size_t) (0.6 * sr); ++i) { const double e = (double) ir.L[i] * ir.L[i]; num += e * (double) i / sr; den += e; }
+            return num / (den + 1e-30);
+        };
+        const double c0 = centroid (0.0f), c1 = centroid (1.0f);
+        std::printf ("BUILD: energy centre of the first 600 ms %.0f ms -> %.0f ms\n", c0 * 1000, c1 * 1000);
+        CHECK (c1 > c0 + 0.03, "BUILD did not move energy later (%.3f -> %.3f)", c0, c1);
+    }
+
     // 2. decay control: 0.6 s and 8 s measure where they should
     for (float d : { 0.6f, 8.0f })
     {

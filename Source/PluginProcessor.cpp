@@ -1,6 +1,29 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+// ---- tempo sync tables (beats = quarter notes)
+const juce::StringArray& HaloProcessor::preSyncNames()
+{
+    static const juce::StringArray n { "Free", "1/64", "1/32", "1/16 T", "1/16", "1/16 D", "1/8 T", "1/8", "1/8 D", "1/4 T", "1/4", "1/4 D", "1/2" };
+    return n;
+}
+const juce::StringArray& HaloProcessor::decaySyncNames()
+{
+    static const juce::StringArray n { "Free", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars" };
+    return n;
+}
+double HaloProcessor::preSyncBeats (int i)
+{
+    static const double b[] = { 0, 1.0 / 16, 1.0 / 8, 1.0 / 6, 1.0 / 4, 3.0 / 8, 1.0 / 3, 1.0 / 2, 3.0 / 4, 2.0 / 3, 1.0, 1.5, 2.0 };
+    return (i >= 0 && i < 13) ? b[i] : 0.0;
+}
+double HaloProcessor::decaySyncBeats (int i, double beatsPerBar)
+{
+    static const double bars[] = { 0, -1, -2, 1, 2, 4, 8 };
+    if (i <= 0 || i > 6) return 0.0;
+    return bars[i] < 0 ? -bars[i] : bars[i] * beatsPerBar;     // -1/-2 = 1 or 2 beats
+}
+
 juce::AudioProcessorValueTreeState::ParameterLayout HaloProcessor::createLayout()
 {
     using namespace juce;
@@ -27,6 +50,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout HaloProcessor::createLayout(
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "highcut", 1 }, "High cut", skew (1000.0f, 20000.0f, 6000.0f, 10.0f), 11000.0f, hz));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "duck", 1 }, "Duck", NormalisableRange<float> (0.0f, 100.0f, 0.5f), 0.0f, pct));
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "freeze", 1 }, "Freeze", false));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "voicing", 1 }, "Voicing", StringArray { "Modern", "Random", "Vintage" }, 0));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "modrate", 1 }, "Mod rate", skew (0.05f, 5.0f, 0.8f, 0.01f), 0.8f,
+                                                  AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 2) + " Hz"; })));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "build", 1 }, "Build", NormalisableRange<float> (0.0f, 100.0f, 0.5f), 0.0f, pct));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "presync", 1 }, "Pre-delay sync", preSyncNames(), 0));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "decaysync", 1 }, "Decay sync", decaySyncNames(), 0));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-18.0f, 6.0f, 0.1f), 0.0f,
                                                   AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
     return l;
@@ -72,6 +101,13 @@ halo::Params HaloProcessor::currentParams() const
     p.duck = raw ("duck")->load() * 0.01f;
     p.freeze = raw ("freeze")->load() > 0.5f;
     p.outGain = juce::Decibels::decibelsToGain (raw ("output")->load());
+    p.voicing = (int) raw ("voicing")->load();
+    p.modRate = raw ("modrate")->load();
+    p.build = raw ("build")->load() * 0.01f;
+    // tempo sync: the host tempo turns note values into milliseconds / seconds
+    const double bpm = hostBpm.load(), beatSec = 60.0 / bpm;
+    if (const int ps = (int) raw ("presync")->load(); ps > 0) p.predelayMs = (float) (preSyncBeats (ps) * beatSec * 1000.0);
+    if (const int ds = (int) raw ("decaysync")->load(); ds > 0) p.decay = (float) (decaySyncBeats (ds, hostBeatsPerBar.load()) * beatSec);
     return p;
 }
 
@@ -83,6 +119,12 @@ void HaloProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     if (ins == 1 && outs == 2) buffer.copyFrom (1, 0, buffer, 0, 0, n);         // mono in, stereo tail
     for (int c = juce::jmax (ins, outs == 2 && ins == 1 ? 2 : ins); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);
     if (n == 0 || buffer.getNumChannels() == 0) return;
+    if (auto* ph = getPlayHead())
+        if (auto pos = ph->getPosition())
+        {
+            if (auto b = pos->getBpm(); b && *b > 20.0) hostBpm.store (*b);
+            if (auto sig = pos->getTimeSignature()) hostBeatsPerBar.store (juce::jmax (1.0, sig->numerator * 4.0 / juce::jmax (1, sig->denominator)));
+        }
     engine.process (buffer.getWritePointer (0), buffer.getNumChannels() > 1 && outs > 1 ? buffer.getWritePointer (1) : nullptr, n, currentParams());
 }
 
@@ -108,6 +150,8 @@ void HaloProcessor::setCurrentProgram (int index)
     set ("size", pr.size * 100.0f); set ("bass", pr.lowMult); set ("treble", pr.highMult); set ("diffusion", pr.diffusion * 100.0f);
     set ("modulation", pr.modulation * 100.0f); set ("early", pr.early * 100.0f); set ("width", pr.width * 100.0f);
     set ("lowcut", pr.lowCut); set ("highcut", pr.highCut); set ("duck", pr.duck * 100.0f); set ("freeze", 0.0f);
+    set ("voicing", (float) pr.voicing); set ("modrate", pr.modRate); set ("build", pr.build * 100.0f);
+    set ("presync", (float) pr.preSync); set ("decaysync", 0.0f);
     currentPresetName = pr.name;
     userPresetActive = false;
 }

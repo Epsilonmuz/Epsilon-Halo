@@ -10,7 +10,7 @@
 | **Mac installer** | [Epsilon-Halo-macOS-Installer.pkg](https://github.com/Epsilonmuz/Epsilon-Halo/releases/latest/download/Epsilon-Halo-macOS-Installer.pkg): VST3 + AU + app, put in the right folders |
 | **Windows** | [Epsilon-Halo-Windows.zip](https://github.com/Epsilonmuz/Epsilon-Halo/releases/latest/download/Epsilon-Halo-Windows.zip): double-click `Install Epsilon Halo.bat` |
 | **Projucer project** | [Epsilon-Halo-Projucer.zip](https://github.com/Epsilonmuz/Epsilon-Halo/releases/latest/download/Epsilon-Halo-Projucer.zip): unzip, double-click `EpsilonHalo.jucer` (JUCE 9.0.5 inside) |
-| **Manual** | [docs/MANUAL.md](docs/MANUAL.md) |
+| **Manual** | [docs/MANUAL.md](docs/MANUAL.md): every control, the three voicings, tempo sync, FL Studio / Ableton / Logic / Studio One / Cubase / Reaper setup, recipes |
 
 ## The spaces
 
@@ -23,6 +23,20 @@
 * **FREEZE** makes the loop mathematically lossless (unity gains, exact integer reads): the tail holds forever and you play over it.
 * **DUCK** pulls the tail down while the dry signal plays, so a vocal stays clear and the space blooms in the gaps.
 * **Zero latency**; mix 0 is bit-exact dry; mono-in / stereo-out supported.
+
+## Voicings: the most expensive reverbs
+
+| Voicing | Character emulated | What it does |
+|---|---|---|
+| **MODERN** | Bricasti M7-style modern flagship | two extra diffusers, true-stereo input, low modulation: dense and still |
+| **RANDOM** | Lexicon 480L Random Hall | every line drifts on its own smoothed random walk (MOD = wander, MOD RATE = spin); BUILD = shape/spread |
+| **VINTAGE** | EMT 250 | ~10 kHz band limit, 12-bit dithered tail word (only while signal plays), converter drive, deeper chorus |
+
+Character emulations from published research and known behaviour, not copies of the original firmware.
+
+## In time with your project
+
+**PRE sync** locks pre-delay to 1/64 ... 1/2 (dotted and triplet); **DECAY sync** makes the tail fall 60 dB over 1/4 to 8 bars, from the host tempo (90 BPM, 1 bar measures 2.67 s in the lab test).
 
 ## Measured, not guessed
 
@@ -42,7 +56,7 @@ Plus processor tests (layouts, presets, user presets, state, three sample rates,
 
 ## Presets
 
-Halo Hall · Vocal Plate · Rap Vocal Duck · Snare Plate · Vocal Chamber · Drum Room · Small Room · Dark Hall · Cathedral · Infinite Pad · Trap 808 Safe. Your own presets save to `Documents/Epsilon Sounds/Halo Presets`.
+Halo Hall · Vocal Plate · Rap Vocal Duck · Snare Plate · Vocal Chamber · Drum Room · Small Room · Dark Hall · Cathedral · Infinite Pad · Trap 808 Safe · Random Hall '86 · Vintage '76 · Modern Flagship · Vintage Plate · Synced Vocal 1/8. Your own presets save to `Documents/Epsilon Sounds/Halo Presets`.
 
 ## Layout
 
